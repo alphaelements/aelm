@@ -1,0 +1,27 @@
+{
+  "format": "index-v1",
+  "packages": [
+    {
+      "package": "@aelm/pochi-dio",
+      "entries": [
+        {
+          "kind": "part",
+          "id": "@aelm/generic/capacitor",
+          "versions": [
+            {
+              "version": "1.0.0",
+              "locator": {
+                "package": "@aelm/pochi-dio",
+                "git": "https://github.com/alphaelements/aelm.git",
+                "commit": "fecd627629562a5e420561f98645848b98de332b",
+                "file": "registry/packages/pochi-dio/parts/passive-1.0.0.alib",
+                "definition": "Capacitor",
+                "checksum": "sha256:ad9f86104f17e94602a206b376d4ede54c4ce55c9f19b799bf1bd49d38304687"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
