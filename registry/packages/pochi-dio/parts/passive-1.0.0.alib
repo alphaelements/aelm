@@ -1,0 +1,22 @@
+# aelm-version: 0.7.0
+library {
+    name: "pochi-dio"
+    version: "0.1.0"
+    license: "MIT"
+    authors: ["AELM Project"]
+    aelm_version: "^0.7"
+}
+
+part Capacitor {
+    params {
+        capacitance: Farad
+    }
+    pins {
+        p: passive @1
+        n: passive @2
+    }
+    symbol: capacitor
+    footprints {
+        default: "0402"
+    }
+}

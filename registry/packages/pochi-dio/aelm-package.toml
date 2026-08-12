@@ -1,0 +1,12 @@
+[package]
+name = "@aelm/pochi-dio"
+version = "0.1.0"
+aelm = "^0.7"
+license = "MIT"
+
+[libraries]
+parts = "parts"
+
+[metadata]
+description = "Official starter parts maintained by the AELM project"
+categories = ["passive", "starter"]
