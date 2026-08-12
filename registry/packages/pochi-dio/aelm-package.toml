@@ -6,7 +6,8 @@ license = "MIT"
 
 [libraries]
 parts = "parts"
+modules = "modules"
 
 [metadata]
-description = "Official starter parts maintained by the AELM project"
-categories = ["passive", "starter"]
+description = "Official PochiDio parts and reusable routed circuit modules"
+categories = ["passive", "starter", "module"]

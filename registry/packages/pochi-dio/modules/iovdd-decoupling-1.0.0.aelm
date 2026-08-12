@@ -1,0 +1,19 @@
+# aelm-version: 0.7.0
+// Reusable routed IOVDD decoupling cell.  Coordinates are local to the
+// instance anchor; consumers import this module rather than copying it.
+module IovddDecoupling {
+    ports {
+        vcc: power inout left.1
+        gnd: passive inout right.1
+    }
+    instances {
+        C1: Capacitor(capacitance: 100n) place: (0, 0) rot: 90
+        C2: Capacitor(capacitance: 1u) place: (8, 0) rot: 90
+    }
+    connections {
+        vcc -> C1.p
+        vcc -> C2.p
+        C1.n -> gnd
+        C2.n -> gnd
+    }
+}
