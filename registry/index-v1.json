@@ -42,6 +42,51 @@
               }
             }
           ]
+        },
+        {
+          "kind": "part",
+          "id": "@aelm/generic/resistor",
+          "versions": [{"version": "1.0.0", "locator": {"package": "@aelm/pochi-dio", "git": "https://github.com/alphaelements/aelm.git", "commit": "17919daa08194462fb927a2a2a18e18f7789dfde", "file": "registry/packages/pochi-dio/parts/support-1.0.0.alib", "definition": "Resistor", "checksum": "sha256:58b77bfd51cefc5b6a6ac6f3a023e07167591d7c80be7a736db09e9a24b3d055"}}]
+        },
+        {
+          "kind": "part",
+          "id": "@aelm/generic/crystal",
+          "versions": [{"version": "1.0.0", "locator": {"package": "@aelm/pochi-dio", "git": "https://github.com/alphaelements/aelm.git", "commit": "17919daa08194462fb927a2a2a18e18f7789dfde", "file": "registry/packages/pochi-dio/parts/support-1.0.0.alib", "definition": "Crystal", "checksum": "sha256:58b77bfd51cefc5b6a6ac6f3a023e07167591d7c80be7a736db09e9a24b3d055"}}]
+        },
+        {
+          "kind": "part",
+          "id": "@aelm/generic/usb-esd",
+          "versions": [{"version": "1.0.0", "locator": {"package": "@aelm/pochi-dio", "git": "https://github.com/alphaelements/aelm.git", "commit": "17919daa08194462fb927a2a2a18e18f7789dfde", "file": "registry/packages/pochi-dio/parts/support-1.0.0.alib", "definition": "UsbEsd", "checksum": "sha256:58b77bfd51cefc5b6a6ac6f3a023e07167591d7c80be7a736db09e9a24b3d055"}}]
+        },
+        {
+          "kind": "part",
+          "id": "@aelm/generic/qspi-flash",
+          "versions": [{"version": "1.0.0", "locator": {"package": "@aelm/pochi-dio", "git": "https://github.com/alphaelements/aelm.git", "commit": "17919daa08194462fb927a2a2a18e18f7789dfde", "file": "registry/packages/pochi-dio/parts/support-1.0.0.alib", "definition": "QspiFlash", "checksum": "sha256:58b77bfd51cefc5b6a6ac6f3a023e07167591d7c80be7a736db09e9a24b3d055"}}]
+        },
+        {
+          "kind": "part",
+          "id": "@aelm/generic/microcontroller",
+          "versions": [{"version": "1.0.0", "locator": {"package": "@aelm/pochi-dio", "git": "https://github.com/alphaelements/aelm.git", "commit": "17919daa08194462fb927a2a2a18e18f7789dfde", "file": "registry/packages/pochi-dio/parts/support-1.0.0.alib", "definition": "Microcontroller", "checksum": "sha256:58b77bfd51cefc5b6a6ac6f3a023e07167591d7c80be7a736db09e9a24b3d055"}}]
+        },
+        {
+          "kind": "module",
+          "id": "@aelm/pochi-dio/crystal-network",
+          "versions": [{"version": "1.0.0", "locator": {"package": "@aelm/pochi-dio", "git": "https://github.com/alphaelements/aelm.git", "commit": "17919daa08194462fb927a2a2a18e18f7789dfde", "file": "registry/packages/pochi-dio/modules/crystal-network-1.0.0.aelm", "definition": "CrystalNetwork", "checksum": "sha256:2c5bffb5344190326cbfa8933c2d8b1356eb82023129f90a969c1a86a5083300"}, "dependencies": {"parts": {"@aelm/generic/capacitor": "^1.0", "@aelm/generic/crystal": "^1.0"}}}]
+        },
+        {
+          "kind": "module",
+          "id": "@aelm/pochi-dio/usb-esd",
+          "versions": [{"version": "1.0.0", "locator": {"package": "@aelm/pochi-dio", "git": "https://github.com/alphaelements/aelm.git", "commit": "17919daa08194462fb927a2a2a18e18f7789dfde", "file": "registry/packages/pochi-dio/modules/usb-esd-1.0.0.aelm", "definition": "UsbEsdPath", "checksum": "sha256:196e9d9a0a18d1405ec151ff5b01bfdb02a2ac8ffe53db8e8b2b07531d15cec0"}, "dependencies": {"parts": {"@aelm/generic/usb-esd": "^1.0"}}}]
+        },
+        {
+          "kind": "module",
+          "id": "@aelm/pochi-dio/qspi-flash",
+          "versions": [{"version": "1.0.0", "locator": {"package": "@aelm/pochi-dio", "git": "https://github.com/alphaelements/aelm.git", "commit": "17919daa08194462fb927a2a2a18e18f7789dfde", "file": "registry/packages/pochi-dio/modules/qspi-flash-1.0.0.aelm", "definition": "QspiFlashBlock", "checksum": "sha256:e0b9f211600d62bd7590cfb09200111ddc0c2f0c4abb942b10bf9240bd841970"}, "dependencies": {"parts": {"@aelm/generic/capacitor": "^1.0", "@aelm/generic/qspi-flash": "^1.0"}}}]
+        },
+        {
+          "kind": "module",
+          "id": "@aelm/pochi-dio/mcu-minimal",
+          "versions": [{"version": "1.0.0", "locator": {"package": "@aelm/pochi-dio", "git": "https://github.com/alphaelements/aelm.git", "commit": "17919daa08194462fb927a2a2a18e18f7789dfde", "file": "registry/packages/pochi-dio/modules/mcu-minimal-1.0.0.aelm", "definition": "McuMinimal", "checksum": "sha256:e377ab15ab88e2001c2b386e96ddad232f4ef551fa3cf2cd1bfecf49b27742f1"}, "dependencies": {"parts": {"@aelm/generic/microcontroller": "^1.0"}, "modules": {"@aelm/pochi-dio/iovdd-decoupling": "^1.0", "@aelm/pochi-dio/crystal-network": "^1.0", "@aelm/pochi-dio/qspi-flash": "^1.0"}}}]
         }
       ]
     }
