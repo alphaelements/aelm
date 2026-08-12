@@ -1,0 +1,33 @@
+# aelm-version: 0.7.0
+module McuMinimal {
+    ports { vcc: power inout left.1 gnd: passive inout left.2 qspi_cs: bidirectional inout right.1 qspi_sck: bidirectional inout right.2 qspi_io0: bidirectional inout right.3 qspi_io1: bidirectional inout right.4 qspi_io2: bidirectional inout right.5 qspi_io3: bidirectional inout right.6 }
+    instances {
+        MCU: Microcontroller place: (0, 0)
+        DECOUPLING: IovddDecoupling place: (-16, 0)
+        XTAL: CrystalNetwork place: (0, 16)
+        FLASH: QspiFlashBlock place: (24, 0)
+    }
+    connections {
+        vcc -> MCU.vcc
+        vcc -> DECOUPLING.vcc
+        vcc -> FLASH.vcc
+        MCU.gnd -> gnd
+        DECOUPLING.gnd -> gnd
+        FLASH.gnd -> gnd
+        MCU.xin -> XTAL.xin
+        MCU.xout -> XTAL.xout
+        XTAL.gnd -> gnd
+        MCU.qspi_cs -> FLASH.cs
+        MCU.qspi_sck -> FLASH.sck
+        MCU.qspi_io0 -> FLASH.io0
+        MCU.qspi_io1 -> FLASH.io1
+        MCU.qspi_io2 -> FLASH.io2
+        MCU.qspi_io3 -> FLASH.io3
+        MCU.qspi_cs -> qspi_cs
+        MCU.qspi_sck -> qspi_sck
+        MCU.qspi_io0 -> qspi_io0
+        MCU.qspi_io1 -> qspi_io1
+        MCU.qspi_io2 -> qspi_io2
+        MCU.qspi_io3 -> qspi_io3
+    }
+}

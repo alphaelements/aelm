@@ -1,0 +1,14 @@
+# aelm-version: 0.7.0
+module UsbEsdPath {
+    ports { dp_in: passive in left.1 dm_in: passive in left.2 dp_out: passive out right.1 dm_out: passive out right.2 gnd: passive inout bottom.1 }
+    instances {
+        ESD: UsbEsd place: (0, 0)
+    }
+    connections {
+        dp_in -> ESD.dp_in
+        dm_in -> ESD.dm_in
+        ESD.dp_out -> dp_out
+        ESD.dm_out -> dm_out
+        ESD.gnd -> gnd
+    }
+}

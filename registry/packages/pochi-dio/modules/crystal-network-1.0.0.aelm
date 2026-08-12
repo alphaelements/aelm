@@ -1,0 +1,17 @@
+# aelm-version: 0.7.0
+module CrystalNetwork {
+    ports { xin: passive in left.1 xout: passive out right.1 gnd: passive inout bottom.1 }
+    instances {
+        Y1: Crystal place: (0, 0)
+        C1: Capacitor(capacitance: 12p) place: (-6, 4) rot: 90
+        C2: Capacitor(capacitance: 12p) place: (6, 4) rot: 90
+    }
+    connections {
+        xin -> Y1.xin
+        Y1.xout -> xout
+        Y1.xin -> C1.p
+        C1.n -> gnd
+        Y1.xout -> C2.p
+        C2.n -> gnd
+    }
+}

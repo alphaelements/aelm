@@ -1,0 +1,33 @@
+# aelm-version: 0.7.0
+library {
+    name: "pochi-dio-support"
+    version: "1.0.0"
+    license: "MIT"
+    authors: ["AELM Project"]
+    aelm_version: "^0.7"
+}
+
+part Resistor {
+    pins { a: passive @1 b: passive @2 }
+    symbol: resistor
+}
+
+part Crystal {
+    pins { xin: passive @1 xout: passive @2 }
+    symbol: crystal
+}
+
+part UsbEsd {
+    pins { dp_in: passive @1 dm_in: passive @2 dp_out: passive @3 dm_out: passive @4 gnd: passive @5 }
+    symbol: ic
+}
+
+part QspiFlash {
+    pins { vcc: power @1 gnd: passive @2 cs: input @3 sck: input @4 io0: bidirectional @5 io1: bidirectional @6 io2: bidirectional @7 io3: bidirectional @8 }
+    symbol: ic
+}
+
+part Microcontroller {
+    pins { vcc: power @1 gnd: passive @2 xin: passive @3 xout: passive @4 qspi_cs: output @5 qspi_sck: output @6 qspi_io0: bidirectional @7 qspi_io1: bidirectional @8 qspi_io2: bidirectional @9 qspi_io3: bidirectional @10 }
+    symbol: ic
+}

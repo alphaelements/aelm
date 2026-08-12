@@ -1,0 +1,20 @@
+# aelm-version: 0.7.0
+module QspiFlashBlock {
+    ports { vcc: power inout left.1 gnd: passive inout left.2 cs: input in right.1 sck: input in right.2 io0: bidirectional inout right.3 io1: bidirectional inout right.4 io2: bidirectional inout right.5 io3: bidirectional inout right.6 }
+    instances {
+        U1: QspiFlash place: (0, 0)
+        C1: Capacitor(capacitance: 100n) place: (-8, 0) rot: 90
+    }
+    connections {
+        vcc -> U1.vcc
+        vcc -> C1.p
+        C1.n -> gnd
+        U1.gnd -> gnd
+        cs -> U1.cs
+        sck -> U1.sck
+        io0 -> U1.io0
+        io1 -> U1.io1
+        io2 -> U1.io2
+        io3 -> U1.io3
+    }
+}
