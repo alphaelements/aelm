@@ -1,31 +1,22 @@
 # aelm-version: 0.7.0
 library {
-    name: "pochi-dio-mcu-support"
+    name: "generic-passive-v2"
     version: "1.0.0"
     license: "MIT"
     authors: ["AELM Project"]
     aelm_version: "^0.7"
 }
 
-// Support parts referenced by circuits/pochi-dio/mcu.aelm (RP2350A MCU
-// sheet: decoupling, crystal, LED, DIO header, SWD header, sync bus). Pin
-// names and params match the stdlib parts mcu.aelm was originally written
-// against (`use "passive.alib"`, `"semiconductor.alib"`, `"connector.alib"`)
-// so the catalog module (@aelm/pochi-dio/mcu) resolves without renaming any
-// instance pin. The existing @aelm/generic/{capacitor,resistor,crystal}
-// parts (passive-1.0.0.alib, support-1.0.0.alib) use different pin/param
-// names (p/n + `capacitance`, a/b, xin/xout without a frequency param) and
-// are not substitutable here.
-//
-// DSL type names are prefixed `PochiDioMcu*` (t187 rework round 2) because
-// aelm resolves instance types by DSL type name, not by catalog part id —
-// `Capacitor`/`Resistor`/`Crystal` would otherwise collide with the
-// pre-existing @aelm/pochi-dio parts in passive-1.0.0.alib/support-1.0.0.alib
-// (different pins/params), making `use` order inside the consuming project
-// silently pick the wrong definition instead of erroring.
+// Generic passive/connector parts using p1/p2 + `value` pin/param naming.
+// DSL type names are prefixed `V2*` because aelm resolves instance types by
+// DSL type name, not by catalog part id — plain `Capacitor`/`Resistor`/
+// `Crystal` would otherwise collide with the pre-existing @aelm/generic
+// parts in passive-1.0.0.alib/support-1.0.0.alib, which use a different
+// pin/param convention (p/n + `capacitance`, a/b, xin/xout without a
+// frequency param) and are not substitutable here.
 
-part PochiDioMcuCapacitor {
-    id: "@aelm/pochi-dio/capacitor"
+part V2Capacitor {
+    id: "@aelm/generic/capacitor-v2"
     version: "1.0.0"
     params {
         value: Farad = 100n
@@ -45,8 +36,8 @@ part PochiDioMcuCapacitor {
     }
 }
 
-part PochiDioMcuResistor {
-    id: "@aelm/pochi-dio/resistor"
+part V2Resistor {
+    id: "@aelm/generic/resistor-v2"
     version: "1.0.0"
     params {
         value: Ohm = 10k
@@ -66,8 +57,8 @@ part PochiDioMcuResistor {
     }
 }
 
-part PochiDioMcuCrystal {
-    id: "@aelm/pochi-dio/crystal"
+part V2Crystal {
+    id: "@aelm/generic/crystal-v2"
     version: "1.0.0"
     params {
         value: Hertz = 16M
@@ -87,8 +78,8 @@ part PochiDioMcuCrystal {
     }
 }
 
-part PochiDioMcuLED {
-    id: "@aelm/pochi-dio/led"
+part V2LED {
+    id: "@aelm/generic/led"
     version: "1.0.0"
     pins {
         a: passive @1
@@ -105,8 +96,8 @@ part PochiDioMcuLED {
     }
 }
 
-part PochiDioMcuConnector2 {
-    id: "@aelm/pochi-dio/connector2"
+part V2Connector2 {
+    id: "@aelm/generic/connector2"
     version: "1.0.0"
     pins {
         pin_1: passive @1
@@ -122,8 +113,8 @@ part PochiDioMcuConnector2 {
     }
 }
 
-part PochiDioMcuConnector4 {
-    id: "@aelm/pochi-dio/connector4"
+part V2Connector4 {
+    id: "@aelm/generic/connector4"
     version: "1.0.0"
     pins {
         pin_1: passive @1
@@ -142,8 +133,8 @@ part PochiDioMcuConnector4 {
     }
 }
 
-part PochiDioMcuConnector27Dio {
-    id: "@aelm/pochi-dio/connector27dio"
+part V2Connector27Dio {
+    id: "@aelm/generic/connector27dio"
     version: "1.0.0"
     pins {
         pin_1: passive @1

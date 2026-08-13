@@ -90,63 +90,63 @@
         },
         {
           "kind": "part",
-          "id": "@aelm/pochi-dio/rp2350a",
+          "id": "@aelm/raspberrypi/rp2350a",
           "versions": [{"version": "1.0.0", "locator": {"package": "@aelm/pochi-dio", "git": "https://github.com/alphaelements/aelm.git", "commit": "2023b33d4a46472e4e53395153b223c6a414f604", "file": "registry/packages/pochi-dio/parts/rp2350a-1.0.0.alib", "definition": "RP2350A", "checksum": "sha256:6842bb1385d7b1546dab9bfc2bec61a6eff83c5bb610b9fdc659970821964746"}}]
         },
         {
           "kind": "part",
-          "id": "@aelm/pochi-dio/w25q128",
+          "id": "@aelm/winbond/w25q128",
           "versions": [{"version": "1.0.0", "locator": {"package": "@aelm/pochi-dio", "git": "https://github.com/alphaelements/aelm.git", "commit": "2023b33d4a46472e4e53395153b223c6a414f604", "file": "registry/packages/pochi-dio/parts/w25q128-1.0.0.alib", "definition": "W25Q128", "checksum": "sha256:b2fbca32e7662c098227f2dbe8b244fdff408239d6574e9c2a511066e3139364"}}]
         },
         {
           "kind": "part",
-          "id": "@aelm/pochi-dio/usb-micro-b",
+          "id": "@aelm/generic/usb-micro-b",
           "versions": [{"version": "1.0.0", "locator": {"package": "@aelm/pochi-dio", "git": "https://github.com/alphaelements/aelm.git", "commit": "2023b33d4a46472e4e53395153b223c6a414f604", "file": "registry/packages/pochi-dio/parts/w25q128-1.0.0.alib", "definition": "USBMicroB", "checksum": "sha256:b2fbca32e7662c098227f2dbe8b244fdff408239d6574e9c2a511066e3139364"}}]
         },
         {
           "kind": "part",
-          "id": "@aelm/pochi-dio/usblc6",
+          "id": "@aelm/generic/usblc6",
           "versions": [{"version": "1.0.0", "locator": {"package": "@aelm/pochi-dio", "git": "https://github.com/alphaelements/aelm.git", "commit": "2023b33d4a46472e4e53395153b223c6a414f604", "file": "registry/packages/pochi-dio/parts/w25q128-1.0.0.alib", "definition": "USBLC6", "checksum": "sha256:b2fbca32e7662c098227f2dbe8b244fdff408239d6574e9c2a511066e3139364"}}]
         },
         {
           "kind": "part",
-          "id": "@aelm/pochi-dio/capacitor",
-          "versions": [{"version": "1.0.0", "locator": {"package": "@aelm/pochi-dio", "git": "https://github.com/alphaelements/aelm.git", "commit": "3d5bbc08dffc4a186b3c4a95306bd7de81d5bd9a", "file": "registry/packages/pochi-dio/parts/mcu-support-1.0.0.alib", "definition": "PochiDioMcuCapacitor", "checksum": "sha256:0cd2f427edd68d17ec5eb0e2327bad7fb3ca8e9debb403fb67a65f0fd9df33a8"}}]
+          "id": "@aelm/generic/capacitor-v2",
+          "versions": [{"version": "1.0.0", "locator": {"package": "@aelm/pochi-dio", "git": "https://github.com/alphaelements/aelm.git", "commit": "3d5bbc08dffc4a186b3c4a95306bd7de81d5bd9a", "file": "registry/packages/pochi-dio/parts/passive-v2-1.0.0.alib", "definition": "V2Capacitor", "checksum": "sha256:0cd2f427edd68d17ec5eb0e2327bad7fb3ca8e9debb403fb67a65f0fd9df33a8"}}]
         },
         {
           "kind": "part",
-          "id": "@aelm/pochi-dio/resistor",
-          "versions": [{"version": "1.0.0", "locator": {"package": "@aelm/pochi-dio", "git": "https://github.com/alphaelements/aelm.git", "commit": "3d5bbc08dffc4a186b3c4a95306bd7de81d5bd9a", "file": "registry/packages/pochi-dio/parts/mcu-support-1.0.0.alib", "definition": "PochiDioMcuResistor", "checksum": "sha256:0cd2f427edd68d17ec5eb0e2327bad7fb3ca8e9debb403fb67a65f0fd9df33a8"}}]
+          "id": "@aelm/generic/resistor-v2",
+          "versions": [{"version": "1.0.0", "locator": {"package": "@aelm/pochi-dio", "git": "https://github.com/alphaelements/aelm.git", "commit": "3d5bbc08dffc4a186b3c4a95306bd7de81d5bd9a", "file": "registry/packages/pochi-dio/parts/passive-v2-1.0.0.alib", "definition": "V2Resistor", "checksum": "sha256:0cd2f427edd68d17ec5eb0e2327bad7fb3ca8e9debb403fb67a65f0fd9df33a8"}}]
         },
         {
           "kind": "part",
-          "id": "@aelm/pochi-dio/crystal",
-          "versions": [{"version": "1.0.0", "locator": {"package": "@aelm/pochi-dio", "git": "https://github.com/alphaelements/aelm.git", "commit": "3d5bbc08dffc4a186b3c4a95306bd7de81d5bd9a", "file": "registry/packages/pochi-dio/parts/mcu-support-1.0.0.alib", "definition": "PochiDioMcuCrystal", "checksum": "sha256:0cd2f427edd68d17ec5eb0e2327bad7fb3ca8e9debb403fb67a65f0fd9df33a8"}}]
+          "id": "@aelm/generic/crystal-v2",
+          "versions": [{"version": "1.0.0", "locator": {"package": "@aelm/pochi-dio", "git": "https://github.com/alphaelements/aelm.git", "commit": "3d5bbc08dffc4a186b3c4a95306bd7de81d5bd9a", "file": "registry/packages/pochi-dio/parts/passive-v2-1.0.0.alib", "definition": "V2Crystal", "checksum": "sha256:0cd2f427edd68d17ec5eb0e2327bad7fb3ca8e9debb403fb67a65f0fd9df33a8"}}]
         },
         {
           "kind": "part",
-          "id": "@aelm/pochi-dio/led",
-          "versions": [{"version": "1.0.0", "locator": {"package": "@aelm/pochi-dio", "git": "https://github.com/alphaelements/aelm.git", "commit": "3d5bbc08dffc4a186b3c4a95306bd7de81d5bd9a", "file": "registry/packages/pochi-dio/parts/mcu-support-1.0.0.alib", "definition": "PochiDioMcuLED", "checksum": "sha256:0cd2f427edd68d17ec5eb0e2327bad7fb3ca8e9debb403fb67a65f0fd9df33a8"}}]
+          "id": "@aelm/generic/led",
+          "versions": [{"version": "1.0.0", "locator": {"package": "@aelm/pochi-dio", "git": "https://github.com/alphaelements/aelm.git", "commit": "3d5bbc08dffc4a186b3c4a95306bd7de81d5bd9a", "file": "registry/packages/pochi-dio/parts/passive-v2-1.0.0.alib", "definition": "V2LED", "checksum": "sha256:0cd2f427edd68d17ec5eb0e2327bad7fb3ca8e9debb403fb67a65f0fd9df33a8"}}]
         },
         {
           "kind": "part",
-          "id": "@aelm/pochi-dio/connector2",
-          "versions": [{"version": "1.0.0", "locator": {"package": "@aelm/pochi-dio", "git": "https://github.com/alphaelements/aelm.git", "commit": "3d5bbc08dffc4a186b3c4a95306bd7de81d5bd9a", "file": "registry/packages/pochi-dio/parts/mcu-support-1.0.0.alib", "definition": "PochiDioMcuConnector2", "checksum": "sha256:0cd2f427edd68d17ec5eb0e2327bad7fb3ca8e9debb403fb67a65f0fd9df33a8"}}]
+          "id": "@aelm/generic/connector2",
+          "versions": [{"version": "1.0.0", "locator": {"package": "@aelm/pochi-dio", "git": "https://github.com/alphaelements/aelm.git", "commit": "3d5bbc08dffc4a186b3c4a95306bd7de81d5bd9a", "file": "registry/packages/pochi-dio/parts/passive-v2-1.0.0.alib", "definition": "V2Connector2", "checksum": "sha256:0cd2f427edd68d17ec5eb0e2327bad7fb3ca8e9debb403fb67a65f0fd9df33a8"}}]
         },
         {
           "kind": "part",
-          "id": "@aelm/pochi-dio/connector4",
-          "versions": [{"version": "1.0.0", "locator": {"package": "@aelm/pochi-dio", "git": "https://github.com/alphaelements/aelm.git", "commit": "3d5bbc08dffc4a186b3c4a95306bd7de81d5bd9a", "file": "registry/packages/pochi-dio/parts/mcu-support-1.0.0.alib", "definition": "PochiDioMcuConnector4", "checksum": "sha256:0cd2f427edd68d17ec5eb0e2327bad7fb3ca8e9debb403fb67a65f0fd9df33a8"}}]
+          "id": "@aelm/generic/connector4",
+          "versions": [{"version": "1.0.0", "locator": {"package": "@aelm/pochi-dio", "git": "https://github.com/alphaelements/aelm.git", "commit": "3d5bbc08dffc4a186b3c4a95306bd7de81d5bd9a", "file": "registry/packages/pochi-dio/parts/passive-v2-1.0.0.alib", "definition": "V2Connector4", "checksum": "sha256:0cd2f427edd68d17ec5eb0e2327bad7fb3ca8e9debb403fb67a65f0fd9df33a8"}}]
         },
         {
           "kind": "part",
-          "id": "@aelm/pochi-dio/connector27dio",
-          "versions": [{"version": "1.0.0", "locator": {"package": "@aelm/pochi-dio", "git": "https://github.com/alphaelements/aelm.git", "commit": "3d5bbc08dffc4a186b3c4a95306bd7de81d5bd9a", "file": "registry/packages/pochi-dio/parts/mcu-support-1.0.0.alib", "definition": "PochiDioMcuConnector27Dio", "checksum": "sha256:0cd2f427edd68d17ec5eb0e2327bad7fb3ca8e9debb403fb67a65f0fd9df33a8"}}]
+          "id": "@aelm/generic/connector27dio",
+          "versions": [{"version": "1.0.0", "locator": {"package": "@aelm/pochi-dio", "git": "https://github.com/alphaelements/aelm.git", "commit": "3d5bbc08dffc4a186b3c4a95306bd7de81d5bd9a", "file": "registry/packages/pochi-dio/parts/passive-v2-1.0.0.alib", "definition": "V2Connector27Dio", "checksum": "sha256:0cd2f427edd68d17ec5eb0e2327bad7fb3ca8e9debb403fb67a65f0fd9df33a8"}}]
         },
         {
           "kind": "module",
-          "id": "@aelm/pochi-dio/mcu",
-          "versions": [{"version": "1.0.0", "locator": {"package": "@aelm/pochi-dio", "git": "https://github.com/alphaelements/aelm.git", "commit": "3d5bbc08dffc4a186b3c4a95306bd7de81d5bd9a", "file": "registry/packages/pochi-dio/modules/mcu-1.0.0.aelm", "definition": "MCU", "checksum": "sha256:d2a574db0fa8bbefb313edc124bad7b5fb814398d455ee0c9f148d2d74f0c9a9"}, "dependencies": {"parts": {"@aelm/pochi-dio/rp2350a": "^1.0", "@aelm/pochi-dio/w25q128": "^1.0", "@aelm/pochi-dio/usb-micro-b": "^1.0", "@aelm/pochi-dio/usblc6": "^1.0", "@aelm/pochi-dio/capacitor": "^1.0", "@aelm/pochi-dio/resistor": "^1.0", "@aelm/pochi-dio/crystal": "^1.0", "@aelm/pochi-dio/led": "^1.0", "@aelm/pochi-dio/connector2": "^1.0", "@aelm/pochi-dio/connector4": "^1.0", "@aelm/pochi-dio/connector27dio": "^1.0"}}}]
+          "id": "@aelm/modules/rp2350a-reference-design",
+          "versions": [{"version": "1.0.0", "locator": {"package": "@aelm/pochi-dio", "git": "https://github.com/alphaelements/aelm.git", "commit": "3d5bbc08dffc4a186b3c4a95306bd7de81d5bd9a", "file": "registry/packages/pochi-dio/modules/rp2350a-reference-design-1.0.0.aelm", "definition": "MCU", "checksum": "sha256:d2a574db0fa8bbefb313edc124bad7b5fb814398d455ee0c9f148d2d74f0c9a9"}, "dependencies": {"parts": {"@aelm/raspberrypi/rp2350a": "^1.0", "@aelm/winbond/w25q128": "^1.0", "@aelm/generic/usb-micro-b": "^1.0", "@aelm/generic/usblc6": "^1.0", "@aelm/generic/capacitor-v2": "^1.0", "@aelm/generic/resistor-v2": "^1.0", "@aelm/generic/crystal-v2": "^1.0", "@aelm/generic/led": "^1.0", "@aelm/generic/connector2": "^1.0", "@aelm/generic/connector4": "^1.0", "@aelm/generic/connector27dio": "^1.0"}}}]
         }
       ]
     }

@@ -9,9 +9,8 @@ library {
 
 // W25Q128JV — 128Mbit SPI/Dual/Quad flash (SOIC-8)
 // Datasheet: Winbond W25Q128JV
-// Pin names match circuits/pochi-dio/mcu.aelm's U2 instance exactly.
 part W25Q128 {
-    id: "@aelm/pochi-dio/w25q128"
+    id: "@aelm/winbond/w25q128"
     version: "1.0.0"
     pins {
         cs: input @1
@@ -36,7 +35,7 @@ part W25Q128 {
 
 // USB Micro-B receptacle (5-pin)
 part USBMicroB {
-    id: "@aelm/pochi-dio/usb-micro-b"
+    id: "@aelm/generic/usb-micro-b"
     version: "1.0.0"
     pins {
         vbus: power @1
@@ -57,7 +56,7 @@ part USBMicroB {
 
 // ESD protection for USB data lines (SOT-23-6, e.g. USBLC6-2SC6)
 part USBLC6 {
-    id: "@aelm/pochi-dio/usblc6"
+    id: "@aelm/generic/usblc6"
     version: "1.0.0"
     pins {
         io1: passive @1

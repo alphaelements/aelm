@@ -8,11 +8,8 @@ library {
 }
 
 // RP2350A — Raspberry Pi dual-core Cortex-M33/RISC-V MCU (QFN-60)
-// Pin names match circuits/pochi-dio/mcu.aelm's U1 instance exactly, so the
-// catalog module (@aelm/pochi-dio/mcu) built from that circuit resolves
-// against this part without renaming any pin.
 part RP2350A {
-    id: "@aelm/pochi-dio/rp2350a"
+    id: "@aelm/raspberrypi/rp2350a"
     version: "1.0.0"
     pins {
         // Left side (pins 1-15, top→bottom)
