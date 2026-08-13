@@ -1,5 +1,17 @@
 # aelm-version: 0.7.0
 module MCU {
+    // External interface: the three power rails this sheet cannot source
+    // internally (VCC_3V3/VBUS come from the board's own supply circuitry,
+    // GND is the shared return). DVDD_CORE is excluded — it is generated
+    // on-sheet by U1's own regulator (U1.vreg_vout) and never needs an
+    // external source. All GPIO/USB/SWD/sync signals terminate at this
+    // sheet's own physical connectors (J_DIO/J_USB/J_SWD/J_SYNC), not at
+    // bare net ports, so they are not exposed here.
+    ports {
+        VCC_3V3: power inout
+        VBUS: power inout
+        GND: passive inout
+    }
     nets {
         VCC_3V3: power  { symbol: power_flag }
         DVDD_CORE: power { symbol: power_flag }
@@ -70,11 +82,11 @@ module MCU {
         // hatch (BD-Layout §14.0.2).
         IOVDD_DECOUPLING: block(shape: none) {
             instances {
-                C1: Capacitor(value: 100n) place: (0, 0)  rot: 90
-                C2: Capacitor(value: 100n) place: (8, 0)  rot: 90
-                C3: Capacitor(value: 100n) place: (16, 0) rot: 90
-                C4: Capacitor(value: 100n) place: (24, 0) rot: 90
-                C5: Capacitor(value: 100n) place: (32, 0) rot: 90
+                C1: PochiDioMcuCapacitor(value: 100n) place: (0, 0)  rot: 90
+                C2: PochiDioMcuCapacitor(value: 100n) place: (8, 0)  rot: 90
+                C3: PochiDioMcuCapacitor(value: 100n) place: (16, 0) rot: 90
+                C4: PochiDioMcuCapacitor(value: 100n) place: (24, 0) rot: 90
+                C5: PochiDioMcuCapacitor(value: 100n) place: (32, 0) rot: 90
                 // t82: C4 moved from place:(9,-13) to (24,0) — it had sat
                 // off the row since the bank's very first commit
                 // (7197272d), floating on its own vertical stub 13 grid
@@ -160,21 +172,21 @@ module MCU {
         } place: (21, 46)
 
         // ── DVDD decoupling ──────────────────────────────────────
-        C6: Capacitor(value: 100n) place: (72, 96)
+        C6: PochiDioMcuCapacitor(value: 100n) place: (72, 96)
         V_C6: net VCC_3V3 place: (72, 90)
         G_C6: net GND     place: (72, 102)
 
-        C7: Capacitor(value: 100n) place: (84, 96)
+        C7: PochiDioMcuCapacitor(value: 100n) place: (84, 96)
         V_C7: net VCC_3V3 place: (84, 90)
         G_C7: net GND     place: (84, 102)
 
         // ── USB_VDD decoupling ────────────────────────────────────
-        C8: Capacitor(value: 100n) place: (70, 22)
+        C8: PochiDioMcuCapacitor(value: 100n) place: (70, 22)
         V_C8: net VCC_3V3 place: (70, 16)
         G_C8: net GND     place: (70, 28)
 
         // ── ADC_AVDD decoupling ───────────────────────────────────
-        C9: Capacitor(value: 100n) place: (108, 42)
+        C9: PochiDioMcuCapacitor(value: 100n) place: (108, 42)
         V_C9: net VCC_3V3 place: (108, 36)
         G_C9: net GND     place: (108, 48)
 
@@ -182,7 +194,7 @@ module MCU {
         // V_CORE excluded from bind: cross-net ambiguity with vreg_vin
         // (VCC_3V3) at an exact-tie distance — see
         // tmp/260706-t52-radius-analysis.md §4. Keep explicit wiring.
-        C10: Capacitor(value: 1u) place: (108, 60)
+        C10: PochiDioMcuCapacitor(value: 1u) place: (108, 60)
         V_CORE: net DVDD_CORE place: (108, 54)
         G_C10: net GND        place: (108, 66)
 
@@ -191,9 +203,9 @@ module MCU {
         G_MCU: net GND place: (60, 96)
 
         // ── Crystal (12 MHz) ──────────────────────────────────────
-        Y1: Crystal(value: 12M) place: (46, 95)
-        C_Y1: Capacitor(value: 15p) place: (40, 101)
-        C_Y2: Capacitor(value: 15p) place: (52, 101)
+        Y1: PochiDioMcuCrystal(value: 12M) place: (46, 95)
+        C_Y1: PochiDioMcuCapacitor(value: 15p) place: (40, 101)
+        C_Y2: PochiDioMcuCapacitor(value: 15p) place: (52, 101)
         G_Y: net GND bind place: (41, 108)
 
         // ── Status LED (GP25) ─────────────────────────────────────
@@ -201,17 +213,17 @@ module MCU {
         // GND tap (V_RUN/G_C2 and V_C9/G_LED respectively) — `bind` would
         // hard-error (E_BIND_001) on that overlap, so these two taps keep
         // plain explicit wiring.
-        R_LED: Resistor(value: 330) place: (110, 28)
-        LED1: LED place: R_LED.p2(6, 0)
+        R_LED: PochiDioMcuResistor(value: 330) place: (110, 28)
+        LED1: PochiDioMcuLed place: R_LED.p2(6, 0)
         G_LED: net GND place: LED1.k(0, 4)
 
         // ── RUN pin pull-up ───────────────────────────────────────
-        R_RUN: Resistor(value: 10k) place: (24, 76)
+        R_RUN: PochiDioMcuResistor(value: 10k) place: (24, 76)
         V_RUN: net VCC_3V3 place: R_RUN.p1(0, -4)
 
         // ── QSPI Flash (W25Q128) ─────────────────────────────────
         U2: W25Q128 place: (130, 30)
-        C_QSPI: Capacitor(value: 100n) place: (148, 30)
+        C_QSPI: PochiDioMcuCapacitor(value: 100n) place: (148, 30)
         V_QSPI: net VCC_3V3 bind place: (148, 24)
         // G_QSPI sits 26 grid units from U2.gnd (out of the default bind
         // radius) and C_QSPI.p2 is its only other GND-compatible neighbour
@@ -221,8 +233,8 @@ module MCU {
         // ── USB data path (Micro-B → ESD → MCU) ─────────────────
         J_USB: USBMicroB place: (130, 76)
         U3: USBLC6 place: (148, 76)
-        R_DP: Resistor(value: 27) place: (162, 72)
-        R_DM: Resistor(value: 27) place: (162, 80)
+        R_DP: PochiDioMcuResistor(value: 27) place: (162, 72)
+        R_DM: PochiDioMcuResistor(value: 27) place: (162, 80)
         V_USB_ESD: net VCC_3V3 bind place: (148, 66)
         V_VBUS: net VBUS bind place: (130, 66)
         G_USB: net GND bind place: (130, 88)
@@ -243,7 +255,7 @@ module MCU {
         // the connection sites below. This combination is verified by the
         // pin-wire-crossing geometry checker (0 findings) and by the
         // parse/check/render pipeline.
-        J_DIO: Connector27Dio place: (39, 150) rot: 90
+        J_DIO: PochiDioMcuConnector27Dio place: (39, 150) rot: 90
         G_DIO: net GND     place: J_DIO.pin_1(-4, -8)
         V_DIO: net VCC_3V3 place: J_DIO.pin_27(4, 8)
 
@@ -324,12 +336,12 @@ module MCU {
         SD3_U2: net QSPI_SD3 place: U2.hold_io3(1, 0)
 
         // ── SWD debug header (SWDIO/SWCLK/GND/VCC) ────────────────
-        J_SWD: Connector4 place: (72, 132)
+        J_SWD: PochiDioMcuConnector4 place: (72, 132)
         G_SWD: net GND     place: J_SWD.pin_3(-6, -2)
         V_SWD: net VCC_3V3 place: J_SWD.pin_4(-6, 2)
 
         // ── Sync bus connector (GP28 + GND) ────────────────────────
-        J_SYNC: Connector2 place: (96, 132)
+        J_SYNC: PochiDioMcuConnector2 place: (96, 132)
         G_SYNC: net GND place: J_SYNC.pin_2(-6, 0)
     }
 

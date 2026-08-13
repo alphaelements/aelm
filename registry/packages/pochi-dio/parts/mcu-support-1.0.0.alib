@@ -16,8 +16,15 @@ library {
 // parts (passive-1.0.0.alib, support-1.0.0.alib) use different pin/param
 // names (p/n + `capacitance`, a/b, xin/xout without a frequency param) and
 // are not substitutable here.
+//
+// DSL type names are prefixed `PochiDioMcu*` (t187 rework round 2) because
+// aelm resolves instance types by DSL type name, not by catalog part id —
+// `Capacitor`/`Resistor`/`Crystal` would otherwise collide with the
+// pre-existing @aelm/pochi-dio parts in passive-1.0.0.alib/support-1.0.0.alib
+// (different pins/params), making `use` order inside the consuming project
+// silently pick the wrong definition instead of erroring.
 
-part Capacitor {
+part PochiDioMcuCapacitor {
     id: "@aelm/pochi-dio/capacitor"
     version: "1.0.0"
     params {
@@ -38,7 +45,7 @@ part Capacitor {
     }
 }
 
-part Resistor {
+part PochiDioMcuResistor {
     id: "@aelm/pochi-dio/resistor"
     version: "1.0.0"
     params {
@@ -59,7 +66,7 @@ part Resistor {
     }
 }
 
-part Crystal {
+part PochiDioMcuCrystal {
     id: "@aelm/pochi-dio/crystal"
     version: "1.0.0"
     params {
@@ -80,7 +87,7 @@ part Crystal {
     }
 }
 
-part LED {
+part PochiDioMcuLed {
     id: "@aelm/pochi-dio/led"
     version: "1.0.0"
     pins {
@@ -98,7 +105,7 @@ part LED {
     }
 }
 
-part Connector2 {
+part PochiDioMcuConnector2 {
     id: "@aelm/pochi-dio/connector2"
     version: "1.0.0"
     pins {
@@ -115,7 +122,7 @@ part Connector2 {
     }
 }
 
-part Connector4 {
+part PochiDioMcuConnector4 {
     id: "@aelm/pochi-dio/connector4"
     version: "1.0.0"
     pins {
@@ -135,7 +142,7 @@ part Connector4 {
     }
 }
 
-part Connector27Dio {
+part PochiDioMcuConnector27Dio {
     id: "@aelm/pochi-dio/connector27dio"
     version: "1.0.0"
     pins {
