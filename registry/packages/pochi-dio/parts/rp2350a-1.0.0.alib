@@ -1,0 +1,92 @@
+# aelm-version: 0.7.0
+library {
+    name: "pochi-dio-rp2350a"
+    version: "1.0.0"
+    license: "MIT"
+    authors: ["AELM Project"]
+    aelm_version: "^0.7"
+}
+
+// RP2350A — Raspberry Pi dual-core Cortex-M33/RISC-V MCU (QFN-60)
+// Pin names match circuits/pochi-dio/mcu.aelm's U1 instance exactly, so the
+// catalog module (@aelm/pochi-dio/mcu) built from that circuit resolves
+// against this part without renaming any pin.
+part RP2350A {
+    id: "@aelm/pochi-dio/rp2350a"
+    version: "1.0.0"
+    pins {
+        // Left side (pins 1-15, top→bottom)
+        iovdd_1: power @1
+        gp0: passive @2
+        gp1: passive @3
+        gp2: passive @4
+        gp3: passive @5
+        gp4: passive @6
+        gp5: passive @7
+        gp6: passive @8
+        gp7: passive @9
+        iovdd_2: power @10
+        gp8: passive @11
+        gp9: passive @12
+        gp10: passive @13
+        gp11: passive @14
+        gp12: passive @15
+        // Bottom side (pins 16-30, left→right)
+        gp13: passive @16
+        gp14: passive @17
+        gp15: passive @18
+        testen: input @19
+        xin: passive @20
+        xout: passive @21
+        iovdd_3: power @22
+        dvdd_1: power @23
+        swclk: input @24
+        swd: passive @25
+        run: input @26
+        gp16: passive @27
+        gp17: passive @28
+        gp18: passive @29
+        gp19: passive @30
+        // Right side (pins 31-45, bottom→top)
+        gp20: passive @31
+        gp21: passive @32
+        iovdd_4: power @33
+        gp22: passive @34
+        gp23: passive @35
+        gp24: passive @36
+        gp25: passive @37
+        gp26: passive @38
+        gp27: passive @39
+        gp28: passive @40
+        gp29: passive @41
+        adc_avdd: power @42
+        vreg_vin: power @43
+        vreg_lx: passive @44
+        vreg_vout: power @45
+        // Top side (pins 46-60, right→left)
+        usb_vdd: power @46
+        usb_dm: passive @47
+        usb_dp: passive @48
+        iovdd_5: power @49
+        dvdd_2: power @50
+        qspi_sd3: passive @51
+        qspi_sclk: passive @52
+        qspi_sd0: passive @53
+        qspi_sd2: passive @54
+        qspi_sd1: passive @55
+        qspi_ss: passive @56
+        gnd_1: ground @57
+        gnd_2: ground @58
+        gnd_3: ground @59
+        gnd_4: ground @60
+    }
+    symbol: ic(left: 15, right: 15, top: 15, bottom: 15)
+    footprints {
+        default: "QFN-60"
+        alternatives: ["QFN-60-EP"]
+    }
+    metadata {
+        description: "Raspberry Pi RP2350A dual-core Cortex-M33/RISC-V MCU"
+        categories: ["ic", "mcu", "microcontroller", "arm", "risc-v"]
+    }
+}

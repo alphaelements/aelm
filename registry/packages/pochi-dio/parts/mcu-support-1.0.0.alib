@@ -1,0 +1,179 @@
+# aelm-version: 0.7.0
+library {
+    name: "pochi-dio-mcu-support"
+    version: "1.0.0"
+    license: "MIT"
+    authors: ["AELM Project"]
+    aelm_version: "^0.7"
+}
+
+// Support parts referenced by circuits/pochi-dio/mcu.aelm (RP2350A MCU
+// sheet: decoupling, crystal, LED, DIO header, SWD header, sync bus). Pin
+// names and params match the stdlib parts mcu.aelm was originally written
+// against (`use "passive.alib"`, `"semiconductor.alib"`, `"connector.alib"`)
+// so the catalog module (@aelm/pochi-dio/mcu) resolves without renaming any
+// instance pin. The existing @aelm/generic/{capacitor,resistor,crystal}
+// parts (passive-1.0.0.alib, support-1.0.0.alib) use different pin/param
+// names (p/n + `capacitance`, a/b, xin/xout without a frequency param) and
+// are not substitutable here.
+
+part Capacitor {
+    id: "@aelm/pochi-dio/capacitor"
+    version: "1.0.0"
+    params {
+        value: Farad = 100n
+    }
+    pins {
+        p1: passive @1
+        p2: passive @2
+    }
+    symbol: capacitor
+    footprints {
+        default: "0603"
+        alternatives: ["0402", "0805", "1206"]
+    }
+    metadata {
+        description: "Chip capacitor"
+        categories: ["passive", "capacitor"]
+    }
+}
+
+part Resistor {
+    id: "@aelm/pochi-dio/resistor"
+    version: "1.0.0"
+    params {
+        value: Ohm = 10k
+    }
+    pins {
+        p1: passive @1
+        p2: passive @2
+    }
+    symbol: resistor
+    footprints {
+        default: "0603"
+        alternatives: ["0402", "0805", "1206", "2512"]
+    }
+    metadata {
+        description: "Chip resistor"
+        categories: ["passive", "resistor"]
+    }
+}
+
+part Crystal {
+    id: "@aelm/pochi-dio/crystal"
+    version: "1.0.0"
+    params {
+        value: Hertz = 16M
+    }
+    pins {
+        p1: passive @1
+        p2: passive @2
+    }
+    symbol: crystal
+    footprints {
+        default: "HC-49"
+        alternatives: ["SMD-3225", "SMD-5032"]
+    }
+    metadata {
+        description: "Crystal oscillator"
+        categories: ["semiconductor", "crystal"]
+    }
+}
+
+part LED {
+    id: "@aelm/pochi-dio/led"
+    version: "1.0.0"
+    pins {
+        a: passive @1
+        k: passive @2
+    }
+    symbol: led
+    footprints {
+        default: "0603"
+        alternatives: ["0805", "1206"]
+    }
+    metadata {
+        description: "Light emitting diode"
+        categories: ["semiconductor", "led"]
+    }
+}
+
+part Connector2 {
+    id: "@aelm/pochi-dio/connector2"
+    version: "1.0.0"
+    pins {
+        pin_1: passive @1
+        pin_2: passive @2
+    }
+    symbol: connector(count: 2)
+    footprints {
+        default: "PinHeader_1x02_P2.54mm"
+    }
+    metadata {
+        description: "2-pin connector"
+        categories: ["connector"]
+    }
+}
+
+part Connector4 {
+    id: "@aelm/pochi-dio/connector4"
+    version: "1.0.0"
+    pins {
+        pin_1: passive @1
+        pin_2: passive @2
+        pin_3: passive @3
+        pin_4: passive @4
+    }
+    symbol: connector(count: 4)
+    footprints {
+        default: "PinHeader_1x04_P2.54mm"
+        alternatives: ["Molex_KK-254_AE-6410-04A_1x04_P2.54mm"]
+    }
+    metadata {
+        description: "4-pin connector"
+        categories: ["connector"]
+    }
+}
+
+part Connector27Dio {
+    id: "@aelm/pochi-dio/connector27dio"
+    version: "1.0.0"
+    pins {
+        pin_1: passive @1
+        pin_2: passive @2
+        pin_3: passive @3
+        pin_4: passive @4
+        pin_5: passive @5
+        pin_6: passive @6
+        pin_7: passive @7
+        pin_8: passive @8
+        pin_9: passive @9
+        pin_10: passive @10
+        pin_11: passive @11
+        pin_12: passive @12
+        pin_13: passive @13
+        pin_14: passive @14
+        pin_15: passive @15
+        pin_16: passive @16
+        pin_17: passive @17
+        pin_18: passive @18
+        pin_19: passive @19
+        pin_20: passive @20
+        pin_21: passive @21
+        pin_22: passive @22
+        pin_23: passive @23
+        pin_24: passive @24
+        pin_25: passive @25
+        pin_26: passive @26
+        pin_27: passive @27
+    }
+    symbol: connector(left: 14, right: 13)
+    footprints {
+        default: "PinHeader_1x27_P2.54mm"
+        alternatives: ["PinHeader_2x14_P2.54mm"]
+    }
+    metadata {
+        description: "27-pin asymmetric dual-row connector (2x14/13) — 23-signal DIO header with GND/VCC guard pins on both ends"
+        categories: ["connector", "dual-row", "dio"]
+    }
+}

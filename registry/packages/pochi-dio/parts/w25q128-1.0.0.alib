@@ -1,0 +1,78 @@
+# aelm-version: 0.7.0
+library {
+    name: "pochi-dio-w25q128"
+    version: "1.0.0"
+    license: "MIT"
+    authors: ["AELM Project"]
+    aelm_version: "^0.7"
+}
+
+// W25Q128JV — 128Mbit SPI/Dual/Quad flash (SOIC-8)
+// Datasheet: Winbond W25Q128JV
+// Pin names match circuits/pochi-dio/mcu.aelm's U2 instance exactly.
+part W25Q128 {
+    id: "@aelm/pochi-dio/w25q128"
+    version: "1.0.0"
+    pins {
+        cs: input @1
+        do_io1: passive @2
+        wp_io2: passive @3
+        gnd: ground @4
+        di_io0: passive @5
+        clk: input @6
+        hold_io3: passive @7
+        vcc: power @8
+    }
+    symbol: ic(left: 4, right: 4)
+    footprints {
+        default: "SOIC-8"
+        alternatives: ["SOIC-8W"]
+    }
+    metadata {
+        description: "Winbond W25Q128JV 128Mbit SPI/QSPI NOR flash"
+        categories: ["ic", "memory", "flash", "spi"]
+    }
+}
+
+// USB Micro-B receptacle (5-pin)
+part USBMicroB {
+    id: "@aelm/pochi-dio/usb-micro-b"
+    version: "1.0.0"
+    pins {
+        vbus: power @1
+        dm: passive @2
+        dp: passive @3
+        id: passive @4
+        gnd: ground @5
+    }
+    symbol: connector(count: 5)
+    footprints {
+        default: "USB_Micro-B_SMD"
+    }
+    metadata {
+        description: "USB Micro-B receptacle"
+        categories: ["connector", "usb"]
+    }
+}
+
+// ESD protection for USB data lines (SOT-23-6, e.g. USBLC6-2SC6)
+part USBLC6 {
+    id: "@aelm/pochi-dio/usblc6"
+    version: "1.0.0"
+    pins {
+        io1: passive @1
+        gnd: ground @2
+        io2: passive @3
+        io4: passive @4
+        vbus: power @5
+        io3: passive @6
+    }
+    symbol: ic(left: 3, right: 3)
+    footprints {
+        default: "SOT-23-6"
+    }
+    metadata {
+        description: "USB ESD protection (USBLC6-2SC6)"
+        categories: ["ic", "esd", "protection"]
+    }
+}
