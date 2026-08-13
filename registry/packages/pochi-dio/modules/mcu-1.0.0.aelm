@@ -214,7 +214,7 @@ module MCU {
         // hard-error (E_BIND_001) on that overlap, so these two taps keep
         // plain explicit wiring.
         R_LED: PochiDioMcuResistor(value: 330) place: (110, 28)
-        LED1: PochiDioMcuLed place: R_LED.p2(6, 0)
+        LED1: PochiDioMcuLED place: R_LED.p2(6, 0)
         G_LED: net GND place: LED1.k(0, 4)
 
         // ── RUN pin pull-up ───────────────────────────────────────

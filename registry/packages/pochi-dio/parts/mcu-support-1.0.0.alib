@@ -87,7 +87,7 @@ part PochiDioMcuCrystal {
     }
 }
 
-part PochiDioMcuLed {
+part PochiDioMcuLED {
     id: "@aelm/pochi-dio/led"
     version: "1.0.0"
     pins {
