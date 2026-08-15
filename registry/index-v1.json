@@ -40,6 +40,22 @@
                   "@aelm/generic/capacitor": "^1.0"
                 }
               }
+            },
+            {
+              "version": "1.1.0",
+              "locator": {
+                "package": "@aelm/pochi-dio",
+                "git": "https://github.com/alphaelements/aelm.git",
+                "commit": "f298110e4828fce0d2668b430a8b3556d5af0e2a",
+                "file": "registry/packages/pochi-dio/modules/iovdd-decoupling-1.1.0.aelm",
+                "definition": "IovddDecoupling",
+                "checksum": "sha256:67205ce7326e723be2b0bcec1c857f9a405ba5530c2084f7ea41c801299d5dc6"
+              },
+              "dependencies": {
+                "parts": {
+                  "@aelm/generic/capacitor": "^1.0"
+                }
+              }
             }
           ]
         },
