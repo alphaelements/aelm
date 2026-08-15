@@ -1,0 +1,517 @@
+# aelm-version: 0.7.0
+module MCU {
+    // External interface: the three power rails this sheet cannot source
+    // internally (VCC_3V3/VBUS come from the board's own supply circuitry,
+    // GND is the shared return). DVDD_CORE is excluded — it is generated
+    // on-sheet by U1's own regulator (U1.vreg_vout) and never needs an
+    // external source. All GPIO/USB/SWD/sync signals terminate at this
+    // sheet's own physical connectors (J_DIO/J_USB/J_SWD/J_SYNC), not at
+    // bare net ports, so they are not exposed here.
+    ports {
+        VCC_3V3: power inout
+        VBUS: power inout
+        GND: ground inout
+    }
+    nets {
+        VCC_3V3: power  { symbol: power_flag }
+        DVDD_CORE: power { symbol: power_flag }
+        VBUS: power     { symbol: power_flag }
+        GND: ground     { symbol: gnd_flag }
+
+        // t114: long, dense signal routes use paired label-only taps at
+        // their endpoints. Keeping these nets signal-only avoids relying on
+        // the unresolved block-local power/ground label-scope behaviour.
+        DIO_GP0: passive { label_only: true }
+        DIO_GP1: passive { label_only: true }
+        DIO_GP2: passive { label_only: true }
+        DIO_GP3: passive { label_only: true }
+        DIO_GP4: passive { label_only: true }
+        DIO_GP5: passive { label_only: true }
+        DIO_GP6: passive { label_only: true }
+        DIO_GP7: passive { label_only: true }
+        DIO_GP8: passive { label_only: true }
+        DIO_GP9: passive { label_only: true }
+        DIO_GP10: passive { label_only: true }
+        DIO_GP11: passive { label_only: true }
+        DIO_GP12: passive { label_only: true }
+        DIO_GP13: passive { label_only: true }
+        DIO_GP14: passive { label_only: true }
+        DIO_GP15: passive { label_only: true }
+        DIO_GP16: passive { label_only: true }
+        DIO_GP17: passive { label_only: true }
+        DIO_GP18: passive { label_only: true }
+        DIO_GP19: passive { label_only: true }
+        DIO_GP20: passive { label_only: true }
+        DIO_GP21: passive { label_only: true }
+        DIO_GP22: passive { label_only: true }
+        USB_DP_IN: passive { label_only: true }
+        USB_DM_IN: passive { label_only: true }
+        USB_DP_MCU: passive { label_only: true }
+        USB_DM_MCU: passive { label_only: true }
+        RUN_PULLUP: input { label_only: true }
+        STATUS_LED: passive { label_only: true }
+        QSPI_SS: passive { label_only: true }
+        QSPI_SCLK: passive { label_only: true }
+        QSPI_SD0: passive { label_only: true }
+        QSPI_SD1: passive { label_only: true }
+        QSPI_SD2: passive { label_only: true }
+        QSPI_SD3: passive { label_only: true }
+    }
+
+    instances {
+        // ── MCU ───────────────────────────────────────────────────
+        U1: RP2350A place: (60, 60) nc: [gp23, gp24, gp26, gp27, gp29, vreg_lx]
+
+        // t114: the pre-existing IOVDD bank placement at (21,46) puts
+        // iovdd_3/iovdd_4 outside V_IOVDD's safe bind radius. Explicit,
+        // module-scoped VCC taps keep those supplies connected without
+        // widening the block tap into nearby crystal/passive pins.
+        V_IOVDD_3: net VCC_3V3 place: U1.iovdd_3(0, 3)
+        V_IOVDD_4: net VCC_3V3 place: U1.iovdd_4(5, 0) rot: 90
+
+        // ── IOVDD decoupling bank ─────────────────────────────────
+        // All five 3V3-to-GND bypass capacitors belong to one frameless
+        // bank. `block` owns their relative placement; the VCC/GND rails
+        // below are still real electrical connections.
+        // t73.5: fully self-contained rail bank — C1-C5 AND their shared
+        // VCC/GND taps live inside the block, wired by a block-local
+        // `connections {}` whose `via:` waypoints are interpreted in the
+        // block's own local coordinate frame (transformed to world-grid at
+        // routing time). The whole bank now follows the block's `place:`
+        // as one relocatable unit — no more module-level tap/via escape
+        // hatch (BD-Layout §14.0.2).
+        IOVDD_DECOUPLING: block(shape: none) {
+            instances {
+                C1: V2Capacitor(value: 100n) place: (0, 0)  rot: 90
+                C2: V2Capacitor(value: 100n) place: (8, 0)  rot: 90
+                C3: V2Capacitor(value: 100n) place: (16, 0) rot: 90
+                C4: V2Capacitor(value: 100n) place: (24, 0) rot: 90
+                C5: V2Capacitor(value: 100n) place: (32, 0) rot: 90
+                // t82: C4 moved from place:(9,-13) to (24,0) — it had sat
+                // off the row since the bank's very first commit
+                // (7197272d), floating on its own vertical stub 13 grid
+                // units above the other four caps instead of taking its
+                // slot in the row (visually confirmed via
+                // `verify-visual.sh`, not just DRC — DRC never flags a
+                // legally-placed, correctly-wired component regardless of
+                // where it visually sits). All five caps now form one
+                // straight row at local y=0, x=0/8/16/24/32 — local
+                // (0,0)..(32,0) maps to world (18,60)..(50,60), matching
+                // the pre-t73.5 module-level placement of world
+                // (36, 52)/(36, 62)) so the explicit radii reach every U1
+                // IOVDD pin (and vreg_vin) without reaching the crystal.
+                // t82: radii re-measured via `aelm layout --json` (the
+                // t73.5 rework moved the block from (28,54) to (20,54)
+                // without re-measuring — the old 48/50/35 comments were
+                // stale and left every iovdd/gnd pin outside its bind
+                // radius, silently dropping the DRC-critical supply
+                // connections). The via junction (see `connections{}`
+                // below) also moved from x=24 — squarely on top of C4's
+                // slot once C4 took its place in the row — to x=40, past
+                // C5, so the junction's own vertical stub can no longer
+                // overlap any capacitor symbol (was causing router
+                // congestion failures). At V_IOVDD's resulting position,
+                // farthest VCC-side pin is U1.iovdd_4 at Manhattan 40;
+                // next-nearest GND-typed pin is C_Y2.p2 at 55 — radius 44
+                // covers all six VCC_3V3 pins (iovdd_1..5, vreg_vin) with
+                // margin, far short of C_Y1.p2/C_Y2.p2.
+                V_IOVDD: net VCC_3V3 bind(radius: 44) place: (40, -3)
+                // t81 (was place: (24, 2), via y: -2): the GND rail used to
+                // sit between the block top and the capacitor pin row —
+                // same side as VCC_3V3's rail — so every GND leg visually
+                // crossed the VCC rail even though the two nets never
+                // touched (DRC-clean, cosmetic only). Moving G_IOVDD's
+                // `place:` and via `y` to the POSITIVE side puts the GND
+                // rail row on the opposite side of the capacitor pins from
+                // VCC (`aelm layout --json`: VCC rail rows land at world
+                // y=55/56, GND rail rows at y=60/61, capacitor p1/p2 rows
+                // at y=58/60 — GND now strictly below both VCC and the
+                // caps).
+                // t82: radius re-measured at the block's actual place (see
+                // V_IOVDD comment above for why the old 35 was stale, and
+                // for why the via junction — and this tap's `place:` —
+                // moved to x=40). Farthest GND-side pin is U1.gnd_1 at
+                // Manhattan 20; next GND-compatible neighbour is C_Y2.p2 at
+                // 46 (already covered by its own G_Y bind) — radius 24
+                // covers gnd_1..4 with margin, far short of C_Y1/C_Y2.
+                G_IOVDD: net GND     bind(radius: 24) place: (40, 3)
+            }
+            connections {
+                // Repeated via points are electrical rail junctions
+                // (block-local coordinates, same convention as `place:`).
+                // VCC rail stays above the capacitor row (y: -4); the GND
+                // rail (y: +2, t81) is now on the opposite side, below the
+                // row, so it never has to cross the VCC rail — see the
+                // t81 comment on `G_IOVDD` above for the measured geometry.
+                C1.p1 -> C2.p1 via: (0, -2), (8, -2)
+                C2.p1 -> C3.p1 via: (8, -2), (16, -2)
+                C3.p1 -> C4.p1 via: (16, -2), (24, -2)
+                C4.p1 -> C5.p1 via: (24, -2), (32, -2)
+                C5.p1 -> V_IOVDD.pin via: (32, -2), (40, -2)
+                C1.p2 -> C2.p2 via: (0, 2), (8, 2)
+                C2.p2 -> C3.p2 via: (8, 2), (16, 2)
+                C3.p2 -> C4.p2 via: (16, 2), (24, 2)
+                C4.p2 -> C5.p2 via: (24, 2), (32, 2)
+                C5.p2 -> G_IOVDD.pin via: (32, 2), (40, 2)
+            }
+        // A block's `place:` is its centre; the local 0..32 row below
+        // therefore lands at global x=18..50. y=54 (was 57 pre-t73.5):
+        // pulled 3 grid units away from U1 — the pre-existing router
+        // congestion near U1/C5 (module-level rail bank, 85% congestion,
+        // already at the routing engine's failure threshold before t73.5
+        // touched this fixture) tipped over 90% once the bank's rail/via
+        // wiring moved fully block-local; this nudge relieves it.
+        // t82: x moved 20 -> 26. At x=20 the bind radii above cannot be
+        // satisfied without also catching C_Y1.p2 in an ambiguous
+        // cross-net bind (E_BIND_001) — see the V_IOVDD/G_IOVDD comments.
+        // x=26 shortens the reach to every U1 iovdd/gnd pin just enough
+        // that a single non-ambiguous radius covers all of them; verified
+        // with `aelm layout --json` + `aelm check --json` (0 errors, every
+        // iovdd_1..5/vreg_vin/gnd_1..4 pin auto-bound, congestion re-checked
+        // below).
+        } place: (21, 46)
+
+        // ── DVDD decoupling ──────────────────────────────────────
+        C6: V2Capacitor(value: 100n) place: (72, 96)
+        V_C6: net VCC_3V3 place: (72, 90)
+        G_C6: net GND     place: (72, 102)
+
+        C7: V2Capacitor(value: 100n) place: (84, 96)
+        V_C7: net VCC_3V3 place: (84, 90)
+        G_C7: net GND     place: (84, 102)
+
+        // ── USB_VDD decoupling ────────────────────────────────────
+        C8: V2Capacitor(value: 100n) place: (70, 22)
+        V_C8: net VCC_3V3 place: (70, 16)
+        G_C8: net GND     place: (70, 28)
+
+        // ── ADC_AVDD decoupling ───────────────────────────────────
+        C9: V2Capacitor(value: 100n) place: (108, 42)
+        V_C9: net VCC_3V3 place: (108, 36)
+        G_C9: net GND     place: (108, 48)
+
+        // ── VREG output capacitor ─────────────────────────────────
+        // V_CORE excluded from bind: cross-net ambiguity with vreg_vin
+        // (VCC_3V3) at an exact-tie distance — see
+        // tmp/260706-t52-radius-analysis.md §4. Keep explicit wiring.
+        C10: V2Capacitor(value: 1u) place: (108, 60)
+        V_CORE: net DVDD_CORE place: (108, 54)
+        G_C10: net GND        place: (108, 66)
+
+        // TESTEN is deliberately tied low; this independent GND symbol is
+        // not part of the IOVDD decoupling bank.
+        G_MCU: net GND place: (60, 96)
+
+        // ── Crystal (12 MHz) ──────────────────────────────────────
+        Y1: V2Crystal(value: 12M) place: (46, 95)
+        C_Y1: V2Capacitor(value: 15p) place: (40, 101)
+        C_Y2: V2Capacitor(value: 15p) place: (52, 101)
+        G_Y: net GND bind place: (41, 108)
+
+        // ── Status LED (GP25) ─────────────────────────────────────
+        // R_RUN.p1/LED1.k sit within bind radius of *both* a VCC and a
+        // GND tap (V_RUN/G_C2 and V_C9/G_LED respectively) — `bind` would
+        // hard-error (E_BIND_001) on that overlap, so these two taps keep
+        // plain explicit wiring.
+        R_LED: V2Resistor(value: 330) place: (110, 28)
+        LED1: V2LED place: R_LED.p2(6, 0)
+        G_LED: net GND place: LED1.k(0, 4)
+
+        // ── RUN pin pull-up ───────────────────────────────────────
+        R_RUN: V2Resistor(value: 10k) place: (24, 76)
+        V_RUN: net VCC_3V3 place: R_RUN.p1(0, -4)
+
+        // ── QSPI Flash (W25Q128) ─────────────────────────────────
+        U2: W25Q128 place: (130, 30)
+        C_QSPI: V2Capacitor(value: 100n) place: (148, 30)
+        V_QSPI: net VCC_3V3 bind place: (148, 24)
+        // G_QSPI sits 26 grid units from U2.gnd (out of the default bind
+        // radius) and C_QSPI.p2 is its only other GND-compatible neighbour
+        // — already explicitly wired below — so bind would be inert here.
+        G_QSPI: net GND     place: (148, 38)
+
+        // ── USB data path (Micro-B → ESD → MCU) ─────────────────
+        J_USB: USBMicroB place: (130, 76)
+        U3: USBLC6 place: (148, 76)
+        R_DP: V2Resistor(value: 27) place: (162, 72)
+        R_DM: V2Resistor(value: 27) place: (162, 80)
+        V_USB_ESD: net VCC_3V3 bind place: (148, 66)
+        V_VBUS: net VBUS bind place: (130, 66)
+        G_USB: net GND bind place: (130, 88)
+        G_ESD: net GND bind place: (148, 88)
+
+        // ── DIO header (GP0-GP22, 23 signals) ─────────────────────
+        // Connector27Dio: 2x14/13 asymmetric header, GND/VCC guard pins
+        // on both ends of each row (pin_1/pin_14 left, pin_15/pin_27
+        // right). `rot: 90` + this exact (39, 150) grid slot originally
+        // served a direct 23-signal fan-out to U1.gp0-gp22. t114 replaces
+        // that congestion-sensitive fan-out with paired, module-scoped
+        // signal labels below: every endpoint now has only a one-grid stub,
+        // while the two equal net names preserve each original connection.
+        // A single GND tap and a single VCC tap still serve
+        // all four guard pins (chained pin-to-pin below) rather than one
+        // tap per guard pin, for the same reason.
+        // The remaining non-signal supply routes use explicit waypoints at
+        // the connection sites below. This combination is verified by the
+        // pin-wire-crossing geometry checker (0 findings) and by the
+        // parse/check/render pipeline.
+        J_DIO: V2Connector27Dio place: (39, 150) rot: 90
+        G_DIO: net GND     place: J_DIO.pin_1(-4, -8)
+        V_DIO: net VCC_3V3 place: J_DIO.pin_27(4, 8)
+
+        // t114: short endpoint stubs replace only the long routes that
+        // entered dense RP2350A/header pin rows. Same-named label taps are
+        // electrically one net; their positions intentionally point away
+        // from each owning symbol so no unrelated pin stub is traversed.
+        GP0_U1: net DIO_GP0 place: U1.gp0(-1, 0)
+        GP0_DIO: net DIO_GP0 place: J_DIO.pin_2(0, -3)
+        GP1_U1: net DIO_GP1 place: U1.gp1(-1, 0)
+        GP1_DIO: net DIO_GP1 place: J_DIO.pin_3(0, -3)
+        GP2_U1: net DIO_GP2 place: U1.gp2(-1, 0)
+        GP2_DIO: net DIO_GP2 place: J_DIO.pin_4(0, -3)
+        GP3_U1: net DIO_GP3 place: U1.gp3(-1, 0)
+        GP3_DIO: net DIO_GP3 place: J_DIO.pin_5(0, -3)
+        GP4_U1: net DIO_GP4 place: U1.gp4(-1, 0)
+        GP4_DIO: net DIO_GP4 place: J_DIO.pin_6(0, -3)
+        GP5_U1: net DIO_GP5 place: U1.gp5(-1, 0)
+        GP5_DIO: net DIO_GP5 place: J_DIO.pin_7(0, -3)
+        GP6_U1: net DIO_GP6 place: U1.gp6(-1, 0)
+        GP6_DIO: net DIO_GP6 place: J_DIO.pin_8(0, -3)
+        GP7_U1: net DIO_GP7 place: U1.gp7(-1, 0)
+        GP7_DIO: net DIO_GP7 place: J_DIO.pin_9(0, -3)
+        GP8_U1: net DIO_GP8 place: U1.gp8(-1, 0)
+        GP8_DIO: net DIO_GP8 place: J_DIO.pin_10(0, -3)
+        GP9_U1: net DIO_GP9 place: U1.gp9(-1, 0)
+        GP9_DIO: net DIO_GP9 place: J_DIO.pin_11(0, -3)
+        GP10_U1: net DIO_GP10 place: U1.gp10(-1, 0)
+        GP10_DIO: net DIO_GP10 place: J_DIO.pin_12(0, -3)
+        GP11_U1: net DIO_GP11 place: U1.gp11(-1, 0)
+        GP11_DIO: net DIO_GP11 place: J_DIO.pin_13(0, -3)
+        GP12_U1: net DIO_GP12 place: U1.gp12(-1, 0)
+        GP12_DIO: net DIO_GP12 place: J_DIO.pin_16(0, 3)
+        GP13_U1: net DIO_GP13 place: U1.gp13(0, 1)
+        GP13_DIO: net DIO_GP13 place: J_DIO.pin_17(0, 3)
+        GP14_U1: net DIO_GP14 place: U1.gp14(0, 1)
+        GP14_DIO: net DIO_GP14 place: J_DIO.pin_18(0, 3)
+        GP15_U1: net DIO_GP15 place: U1.gp15(0, 1)
+        GP15_DIO: net DIO_GP15 place: J_DIO.pin_19(0, 3)
+        GP16_U1: net DIO_GP16 place: U1.gp16(0, 1)
+        GP16_DIO: net DIO_GP16 place: J_DIO.pin_20(0, 3)
+        GP17_U1: net DIO_GP17 place: U1.gp17(0, 1)
+        GP17_DIO: net DIO_GP17 place: J_DIO.pin_21(0, 3)
+        GP18_U1: net DIO_GP18 place: U1.gp18(0, 1)
+        GP18_DIO: net DIO_GP18 place: J_DIO.pin_22(0, 3)
+        GP19_U1: net DIO_GP19 place: U1.gp19(0, 1)
+        GP19_DIO: net DIO_GP19 place: J_DIO.pin_23(0, 3)
+        GP20_U1: net DIO_GP20 place: U1.gp20(1, 0)
+        GP20_DIO: net DIO_GP20 place: J_DIO.pin_24(0, 3)
+        GP21_U1: net DIO_GP21 place: U1.gp21(1, 0)
+        GP21_DIO: net DIO_GP21 place: J_DIO.pin_25(0, 3)
+        GP22_U1: net DIO_GP22 place: U1.gp22(1, 0)
+        GP22_DIO: net DIO_GP22 place: J_DIO.pin_26(0, 3)
+
+        USB_DP_J: net USB_DP_IN place: J_USB.dp(-1, 0)
+        USB_DP_ESD: net USB_DP_IN place: U3.io1(-1, 0)
+        USB_DM_J: net USB_DM_IN place: J_USB.dm(-1, 0)
+        USB_DM_ESD: net USB_DM_IN place: U3.io2(-1, 0)
+        USB_DP_R: net USB_DP_MCU place: R_DP.p2(1, 0)
+        USB_DP_U1: net USB_DP_MCU place: U1.usb_dp(0, -1)
+        USB_DM_R: net USB_DM_MCU place: R_DM.p2(1, 0)
+        USB_DM_U1: net USB_DM_MCU place: U1.usb_dm(0, -1)
+        RUN_R: net RUN_PULLUP place: R_RUN.p2(1, 0)
+        RUN_U1: net RUN_PULLUP place: U1.run(0, 1)
+        LED_U1: net STATUS_LED place: U1.gp25(1, 0)
+        LED_R: net STATUS_LED place: R_LED.p1(-1, 0)
+        SS_U1: net QSPI_SS place: U1.qspi_ss(0, -1)
+        SS_U2: net QSPI_SS place: U2.cs(-1, 0)
+        SCLK_U1: net QSPI_SCLK place: U1.qspi_sclk(0, -1)
+        SCLK_U2: net QSPI_SCLK place: U2.clk(1, 0)
+        SD0_U1: net QSPI_SD0 place: U1.qspi_sd0(0, -1)
+        SD0_U2: net QSPI_SD0 place: U2.di_io0(1, 0)
+        SD1_U1: net QSPI_SD1 place: U1.qspi_sd1(0, -1)
+        SD1_U2: net QSPI_SD1 place: U2.do_io1(-1, 0)
+        SD2_U1: net QSPI_SD2 place: U1.qspi_sd2(0, -1)
+        SD2_U2: net QSPI_SD2 place: U2.wp_io2(-1, 0)
+        SD3_U1: net QSPI_SD3 place: U1.qspi_sd3(0, -1)
+        SD3_U2: net QSPI_SD3 place: U2.hold_io3(1, 0)
+
+        // ── SWD debug header (SWDIO/SWCLK/GND/VCC) ────────────────
+        J_SWD: V2Connector4 place: (72, 132)
+        G_SWD: net GND     place: J_SWD.pin_3(-6, -2)
+        V_SWD: net VCC_3V3 place: J_SWD.pin_4(-6, 2)
+
+        // ── Sync bus connector (GP28 + GND) ────────────────────────
+        J_SYNC: V2Connector2 place: (96, 132)
+        G_SYNC: net GND place: J_SYNC.pin_2(-6, 0)
+    }
+
+    connections {
+        // ── IOVDD decoupling bank ─────────────────────────────────
+        // t73.5: the rail/via wiring now lives inside `IOVDD_DECOUPLING`'s
+        // own `connections {}` block above — nothing to wire at module
+        // scope. `V_IOVDD`/`G_IOVDD` also `bind` U1.vreg_vin / the other
+        // IOVDD pins across the module boundary (see net_tap_synth's
+        // radius-based auto-bind), which still works since bind candidate
+        // resolution is name/net/distance based, not container-scoped.
+
+        // ── DVDD decoupling ───────────────────────────────────────
+        V_C6.pin -> C6.p1
+        C6.p2 -> G_C6.pin
+        C6.p1 -> U1.dvdd_1
+
+        V_C7.pin -> C7.p1 via: (81, 91), (81, 96)
+        C7.p2 -> G_C7.pin
+        C7.p1 -> U1.dvdd_2 via: (83, 45), (63, 45)
+
+        // ── USB_VDD decoupling ────────────────────────────────────
+        V_C8.pin -> C8.p1 via: (67, 17), (67, 22)
+        C8.p2 -> G_C8.pin
+        C8.p1 -> U1.usb_vdd
+
+        // ── ADC_AVDD decoupling ───────────────────────────────────
+        V_C9.pin -> C9.p1 via: (105, 37), (105, 42)
+        C9.p2 -> G_C9.pin
+        C9.p1 -> U1.adc_avdd via: (103, 42), (103, 45), (75, 45), (75, 56)
+
+        // ── VREG ──────────────────────────────────────────────────
+        // `V_IOVDD` also binds U1.vreg_vin; it is the same VCC_3V3 input
+        // supply as the five IOVDD pins in the shared bypass bank.
+        U1.iovdd_3 -> V_IOVDD_3.pin
+        U1.iovdd_4 -> V_IOVDD_4.pin via: (73, 65)
+        U1.vreg_vout -> V_CORE.pin
+        V_CORE.pin -> C10.p1
+        C10.p2 -> G_C10.pin
+
+        // ── Crystal ──────────────────────────────────────────────
+        U1.xin -> Y1.p1
+        U1.xout -> Y1.p2
+        Y1.p1 -> C_Y1.p1
+        Y1.p2 -> C_Y2.p1
+
+        // ── Status LED ───────────────────────────────────────────
+        U1.gp25 -> LED_U1.pin
+        R_LED.p1 -> LED_R.pin
+        R_LED.p2 -> LED1.a
+        LED1.k -> G_LED.pin
+
+        // ── RUN pin pull-up ──────────────────────────────────────
+        V_RUN.pin -> R_RUN.p1
+        R_RUN.p2 -> RUN_R.pin
+        U1.run -> RUN_U1.pin
+
+        // ── TESTEN → GND ─────────────────────────────────────────
+        U1.testen -> G_MCU.pin
+
+        // ── QSPI Flash ──────────────────────────────────────────
+        U1.qspi_ss -> SS_U1.pin
+        U2.cs -> SS_U2.pin
+        U1.qspi_sclk -> SCLK_U1.pin
+        U2.clk -> SCLK_U2.pin
+        U1.qspi_sd0 -> SD0_U1.pin
+        U2.di_io0 -> SD0_U2.pin
+        U1.qspi_sd1 -> SD1_U1.pin
+        U2.do_io1 -> SD1_U2.pin
+        U1.qspi_sd2 -> SD2_U1.pin
+        U2.wp_io2 -> SD2_U2.pin
+        U1.qspi_sd3 -> SD3_U1.pin
+        U2.hold_io3 -> SD3_U2.pin
+        V_QSPI.pin -> C_QSPI.p1
+        C_QSPI.p2 -> G_QSPI.pin
+        U2.gnd -> G_QSPI.pin
+
+        // ── USB data path ────────────────────────────────────────
+        J_USB.dp -> USB_DP_J.pin
+        U3.io1 -> USB_DP_ESD.pin
+        J_USB.dm -> USB_DM_J.pin
+        U3.io2 -> USB_DM_ESD.pin
+        U3.io4 -> R_DP.p1
+        U3.io3 -> R_DM.p1
+        R_DP.p2 -> USB_DP_R.pin
+        U1.usb_dp -> USB_DP_U1.pin
+        R_DM.p2 -> USB_DM_R.pin
+        U1.usb_dm -> USB_DM_U1.pin
+        J_USB.id -> G_USB.pin via: (126, 77), (126, 87), (130, 87)
+
+        // ── DIO header (GP0-GP22) ─────────────────────────────────
+        // Left column (pin_1..pin_14): GND guard, GP0-GP11, VCC guard.
+        // t154 fix: J_DIO.pinN -> DIO_GPn is a bare PinRef::Net (net name,
+        // not the GPn_DIO tap's instance name) — `net_tap_synth::
+        // rewrite_bare_net_refs_to_nearest_tap` rewrites it onto the
+        // nearest same-net tap (GPn_DIO) after layout, which is what
+        // actually produces a real routed stub wire from the pin to its
+        // tap. Before this fix these lines were absent entirely (the
+        // GPn_DIO taps were placed near J_DIO purely via `place:`, which
+        // controls position only, not connectivity) — J_DIO.pinN carried
+        // no connection at all, so no wire was ever synthesized, and
+        // W_NET_TAP_ORPHAN's "has no incoming connection" warning was the
+        // only symptom (J_DIO.pinN itself never even reached the
+        // unconnected-pin check because `place:` alone marks a pin as
+        // spoken for). Kept as bare net refs (not `J_DIO.pinN ->
+        // GPn_DIO.pin`) so label_group can still consolidate GPn_DIO's
+        // synthetic NetLabels into a bus trunk.
+        J_DIO.pin_1 -> G_DIO.pin
+        U1.gp0 -> GP0_U1.pin
+        J_DIO.pin_2 -> DIO_GP0
+        U1.gp1 -> GP1_U1.pin
+        J_DIO.pin_3 -> DIO_GP1
+        U1.gp2 -> GP2_U1.pin
+        J_DIO.pin_4 -> DIO_GP2
+        U1.gp3 -> GP3_U1.pin
+        J_DIO.pin_5 -> DIO_GP3
+        U1.gp4 -> GP4_U1.pin
+        J_DIO.pin_6 -> DIO_GP4
+        U1.gp5 -> GP5_U1.pin
+        J_DIO.pin_7 -> DIO_GP5
+        U1.gp6 -> GP6_U1.pin
+        J_DIO.pin_8 -> DIO_GP6
+        U1.gp7 -> GP7_U1.pin
+        J_DIO.pin_9 -> DIO_GP7
+        U1.gp8 -> GP8_U1.pin
+        J_DIO.pin_10 -> DIO_GP8
+        U1.gp9 -> GP9_U1.pin
+        J_DIO.pin_11 -> DIO_GP9
+        U1.gp10 -> GP10_U1.pin
+        J_DIO.pin_12 -> DIO_GP10
+        U1.gp11 -> GP11_U1.pin
+        J_DIO.pin_13 -> DIO_GP11
+        J_DIO.pin_14 -> V_DIO.pin
+        // Right column (pin_15..pin_27): GND guard, GP12-GP22, VCC guard.
+        // Guard pins chain to the left column's taps (same nets) instead
+        // of getting their own far-away tap instances — see the `J_DIO`
+        // placement comment above for why.
+        J_DIO.pin_15 -> J_DIO.pin_1
+        U1.gp12 -> GP12_U1.pin
+        J_DIO.pin_16 -> DIO_GP12
+        U1.gp13 -> GP13_U1.pin
+        J_DIO.pin_17 -> DIO_GP13
+        U1.gp14 -> GP14_U1.pin
+        J_DIO.pin_18 -> DIO_GP14
+        U1.gp15 -> GP15_U1.pin
+        J_DIO.pin_19 -> DIO_GP15
+        U1.gp16 -> GP16_U1.pin
+        J_DIO.pin_20 -> DIO_GP16
+        U1.gp17 -> GP17_U1.pin
+        J_DIO.pin_21 -> DIO_GP17
+        U1.gp18 -> GP18_U1.pin
+        J_DIO.pin_22 -> DIO_GP18
+        U1.gp19 -> GP19_U1.pin
+        J_DIO.pin_23 -> DIO_GP19
+        U1.gp20 -> GP20_U1.pin
+        J_DIO.pin_24 -> DIO_GP20
+        U1.gp21 -> GP21_U1.pin
+        J_DIO.pin_25 -> DIO_GP21
+        U1.gp22 -> GP22_U1.pin
+        J_DIO.pin_26 -> DIO_GP22
+        J_DIO.pin_27 -> J_DIO.pin_14
+
+        // ── SWD debug header ──────────────────────────────────────
+        J_SWD.pin_1 -> U1.swd
+        J_SWD.pin_2 -> U1.swclk
+        J_SWD.pin_3 -> G_SWD.pin
+        J_SWD.pin_4 -> V_SWD.pin
+
+        // ── Sync bus connector (GP28) ─────────────────────────────
+        J_SYNC.pin_1 -> U1.gp28
+        J_SYNC.pin_2 -> G_SYNC.pin
+    }
+}
