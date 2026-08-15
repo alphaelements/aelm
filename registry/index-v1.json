@@ -56,6 +56,22 @@
                   "@aelm/generic/capacitor": "^1.0"
                 }
               }
+            },
+            {
+              "version": "1.1.1",
+              "locator": {
+                "package": "@aelm/pochi-dio",
+                "git": "https://github.com/alphaelements/aelm.git",
+                "commit": "3bd9c78d6406212c7d2df8225bc49125ec8b1878",
+                "file": "registry/packages/pochi-dio/modules/iovdd-decoupling-1.1.1.aelm",
+                "definition": "IovddDecoupling",
+                "checksum": "sha256:f80ca46a790d8cf8b5a13c5dec61b454573c21993faa5315fd2404cae7d3e05a"
+              },
+              "dependencies": {
+                "parts": {
+                  "@aelm/generic/capacitor": "^1.0"
+                }
+              }
             }
           ]
         },
@@ -162,7 +178,7 @@
         {
           "kind": "module",
           "id": "@aelm/modules/rp2350a-reference-design",
-          "versions": [{"version": "1.0.0", "locator": {"package": "@aelm/pochi-dio", "git": "https://github.com/alphaelements/aelm.git", "commit": "fe55f7833a4914462cb3defbd7bcb645c2e82e48", "file": "registry/packages/pochi-dio/modules/rp2350a-reference-design-1.0.0.aelm", "definition": "MCU", "checksum": "sha256:ba41749c50a8fe11062796136c0fae8398c031c81423a7aa948a98f11c9b24ab"}, "dependencies": {"parts": {"@aelm/raspberrypi/rp2350a": "^1.0", "@aelm/winbond/w25q128": "^1.0", "@aelm/generic/usb-micro-b": "^1.0", "@aelm/generic/usblc6": "^1.0", "@aelm/generic/capacitor-v2": "^1.0", "@aelm/generic/resistor-v2": "^1.0", "@aelm/generic/crystal-v2": "^1.0", "@aelm/generic/led": "^1.0", "@aelm/generic/connector2": "^1.0", "@aelm/generic/connector4": "^1.0", "@aelm/generic/connector27dio": "^1.0"}}}, {"version": "1.0.1", "locator": {"package": "@aelm/pochi-dio", "git": "https://github.com/alphaelements/aelm.git", "commit": "66e5ef727fe1ddc9ff769f4410ba4dcd7f322260", "file": "registry/packages/pochi-dio/modules/rp2350a-reference-design-1.0.1.aelm", "definition": "MCU", "checksum": "sha256:740f52ca1645c11e597277d46684a93aeba7d9bd5fb3b613468a4dd16be7724f"}, "dependencies": {"parts": {"@aelm/raspberrypi/rp2350a": "^1.0", "@aelm/winbond/w25q128": "^1.0", "@aelm/generic/usb-micro-b": "^1.0", "@aelm/generic/usblc6": "^1.0", "@aelm/generic/capacitor-v2": "^1.0", "@aelm/generic/resistor-v2": "^1.0", "@aelm/generic/crystal-v2": "^1.0", "@aelm/generic/led": "^1.0", "@aelm/generic/connector2": "^1.0", "@aelm/generic/connector4": "^1.0", "@aelm/generic/connector27dio": "^1.0"}}}]
+          "versions": [{"version": "1.0.0", "locator": {"package": "@aelm/pochi-dio", "git": "https://github.com/alphaelements/aelm.git", "commit": "fe55f7833a4914462cb3defbd7bcb645c2e82e48", "file": "registry/packages/pochi-dio/modules/rp2350a-reference-design-1.0.0.aelm", "definition": "MCU", "checksum": "sha256:ba41749c50a8fe11062796136c0fae8398c031c81423a7aa948a98f11c9b24ab"}, "dependencies": {"parts": {"@aelm/raspberrypi/rp2350a": "^1.0", "@aelm/winbond/w25q128": "^1.0", "@aelm/generic/usb-micro-b": "^1.0", "@aelm/generic/usblc6": "^1.0", "@aelm/generic/capacitor-v2": "^1.0", "@aelm/generic/resistor-v2": "^1.0", "@aelm/generic/crystal-v2": "^1.0", "@aelm/generic/led": "^1.0", "@aelm/generic/connector2": "^1.0", "@aelm/generic/connector4": "^1.0", "@aelm/generic/connector27dio": "^1.0"}}}, {"version": "1.0.1", "locator": {"package": "@aelm/pochi-dio", "git": "https://github.com/alphaelements/aelm.git", "commit": "66e5ef727fe1ddc9ff769f4410ba4dcd7f322260", "file": "registry/packages/pochi-dio/modules/rp2350a-reference-design-1.0.1.aelm", "definition": "MCU", "checksum": "sha256:740f52ca1645c11e597277d46684a93aeba7d9bd5fb3b613468a4dd16be7724f"}, "dependencies": {"parts": {"@aelm/raspberrypi/rp2350a": "^1.0", "@aelm/winbond/w25q128": "^1.0", "@aelm/generic/usb-micro-b": "^1.0", "@aelm/generic/usblc6": "^1.0", "@aelm/generic/capacitor-v2": "^1.0", "@aelm/generic/resistor-v2": "^1.0", "@aelm/generic/crystal-v2": "^1.0", "@aelm/generic/led": "^1.0", "@aelm/generic/connector2": "^1.0", "@aelm/generic/connector4": "^1.0", "@aelm/generic/connector27dio": "^1.0"}}}, {"version": "1.0.2", "locator": {"package": "@aelm/pochi-dio", "git": "https://github.com/alphaelements/aelm.git", "commit": "3bd9c78d6406212c7d2df8225bc49125ec8b1878", "file": "registry/packages/pochi-dio/modules/rp2350a-reference-design-1.0.2.aelm", "definition": "MCU", "checksum": "sha256:62312142fd1bf9f546f76637cfeaf8de74acf505c170ddd784aba26c2dcbbd94"}, "dependencies": {"parts": {"@aelm/raspberrypi/rp2350a": "^1.0", "@aelm/winbond/w25q128": "^1.0", "@aelm/generic/usb-micro-b": "^1.0", "@aelm/generic/usblc6": "^1.0", "@aelm/generic/capacitor-v2": "^1.0", "@aelm/generic/resistor-v2": "^1.0", "@aelm/generic/crystal-v2": "^1.0", "@aelm/generic/led": "^1.0", "@aelm/generic/connector2": "^1.0", "@aelm/generic/connector4": "^1.0", "@aelm/generic/connector27dio": "^1.0"}}}]
         }
       ]
     }
