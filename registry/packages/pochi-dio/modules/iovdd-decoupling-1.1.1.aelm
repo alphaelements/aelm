@@ -1,0 +1,44 @@
+# aelm-version: 0.7.0
+// Reusable routed IOVDD decoupling cell.  Coordinates are local to the
+// instance anchor; consumers import this module rather than copying it.
+//
+// v1.1.0: publishes bulk_cap/bypass_cap as overridable params (meta.params,
+// t192) so consumers can size the decoupling pair per instance without
+// forking the module.
+//
+// v1.1.1: adds the module's missing dependencies{} declaration (t206) — the
+// module referenced `Capacitor` without ever importing the `.alib` file that
+// defines it, so consumers relying on aelm.lock's [[modules]] resolution
+// (rather than a project-adjacent `use` search path) failed to resolve the
+// part at layout/render time even though `aelm check`'s DRC scope never
+// caught it.
+module IovddDecoupling {
+    dependencies {
+        use "../parts/passive-1.0.0.alib"
+    }
+    meta {
+        description: "Two-capacitor IOVDD decoupling network"
+        author: "AlphaElements"
+        license: "MIT"
+        version: "1.1.0"
+        params { bulk_cap, bypass_cap }
+    }
+    ports {
+        vcc: power inout left.1
+        gnd: passive inout right.1
+    }
+    params {
+        bulk_cap: Farad = 1u
+        bypass_cap: Farad = 100n
+    }
+    instances {
+        C1: Capacitor(capacitance: bypass_cap) place: (0, 0) rot: 90
+        C2: Capacitor(capacitance: bulk_cap) place: (8, 0) rot: 90
+    }
+    connections {
+        vcc -> C1.p
+        vcc -> C2.p
+        C1.n -> gnd
+        C2.n -> gnd
+    }
+}
