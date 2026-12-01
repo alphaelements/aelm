@@ -1,0 +1,37 @@
+# aelm-version: 0.3.1
+
+// title: AELM Connector Pin Overrides
+// topic: dsl-features
+// tags: #AELM #EDA #DSL #Tutorial #Connector
+// hint: `pins: { pin_1: VCC, pin_2: GND, pin_3: SDA, pin_4: SCL }` renames a connector's pins on that instance only. Use the alias names in `connections` — no one-off `part` definition needed. Added in v0.3.1.
+
+use "passive.alib"
+use "connector.alib"
+
+module I2CHeader {
+    nets {
+        VCC: power  { symbol: power_flag }
+        GND: ground { symbol: gnd_flag }
+    }
+    instances {
+        J1: Connector4 place: (10, 6) pins: {
+            pin_1: VCC
+            pin_2: GND
+            pin_3: SDA
+            pin_4: SCL
+        }
+        P1: net VCC            place: J1.VCC(-5, 0)
+        G1: net GND            place: J1.GND(-5, 0)
+        P2: net VCC            place: (4, -2)
+        Rsda: Resistor(value: 4.7k) place: P2.pin(0, 3) rot: 90
+        Rscl: Resistor(value: 4.7k) place: Rsda.p2(4, 0) rot: 90
+    }
+    connections {
+        P1.pin -> J1.VCC
+        G1.pin -> J1.GND
+        P2.pin -> Rsda.p1
+        P2.pin -> Rscl.p1
+        Rsda.p2 -> J1.SDA
+        Rscl.p2 -> J1.SCL
+    }
+}

@@ -1,0 +1,32 @@
+# aelm-version: 0.3.1
+
+// title: AELM show_pin_labels — Per-Instance Pin Label Control
+// topic: dsl-features
+// tags: #AELM #EDA #DSL #Tutorial #Layout
+// hint: `show_pin_labels: false` hides all pin names on an instance; `show_pin_labels: true` forces them visible regardless of the symbol default. Use `false` on passive parts to reduce clutter, `true` on connectors to expose signal names. Added in v0.3.1.
+
+use "passive.alib"
+use "connector.alib"
+
+module PinLabelDemo {
+    nets {
+        VCC: power  { symbol: power_flag }
+        GND: ground { symbol: gnd_flag }
+    }
+    instances {
+        P1: net VCC                  place: (4, 2)
+        R1: Resistor(value: 10k)     place: P1.pin(0, 3) rot: 90  show_pin_labels: false
+        R2: Resistor(value: 10k)     place: R1.p2(0, 3)  rot: 90  show_pin_labels: false
+        J1: Connector4               place: R2.p2(6, -2)          show_pin_labels: true
+        G1: net GND                  place: R2.p2(0, 3)
+    }
+    connections {
+        P1.pin -> R1.p1
+        R1.p2  -> R2.p1
+        R2.p2  -> J1.pin_1
+        R2.p2  -> G1.pin
+        G1.pin -> J1.pin_2
+        G1.pin -> J1.pin_3
+        G1.pin -> J1.pin_4
+    }
+}
