@@ -1,0 +1,60 @@
+# aelm-version: 0.2.1
+// Optical components (BD-MEAS-003 §5.2, Phase 4.5-C / #159)
+
+library {
+    name: "@aelm/stdlib-optical"
+    version: "0.1.0"
+    license: "MIT OR Apache-2.0"
+    authors: ["Aelm Contributors"]
+    aelm_version: ">=0.1.0"
+}
+
+part Photodiode {
+    pins {
+        a: passive @1
+        k: passive @2
+    }
+    symbol: photodiode
+    footprints {
+        default: "SOD-323"
+        alternatives: ["SOD-123", "SMA"]
+    }
+    metadata {
+        description: "Photodiode — light-sensitive diode"
+        categories: ["optical", "diode"]
+    }
+}
+
+part Phototransistor {
+    pins {
+        c: output @1
+        e: passive @2
+    }
+    symbol: phototransistor
+    footprints {
+        default: "SOT-23"
+        alternatives: ["TO-92", "SOT-323"]
+    }
+    metadata {
+        description: "Phototransistor — light-driven 2-terminal NPN (no external base)"
+        categories: ["optical", "transistor"]
+    }
+}
+
+part Optocoupler {
+    pins {
+        a: passive @1
+        k: passive @2
+        c: passive @3
+        e: passive @4
+    }
+    symbol: optocoupler
+    footprints {
+        default: "DIP-4"
+        alternatives: ["SOP-4", "SMD-4"]
+    }
+    metadata {
+        description: "Optocoupler — LED + phototransistor in an isolated package"
+        categories: ["optical", "isolation"]
+    }
+}

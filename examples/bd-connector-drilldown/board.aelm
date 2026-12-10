@@ -1,0 +1,25 @@
+# aelm-version: 0.6.0
+// UART_LOGIC drill-down: housing with signal pins.
+
+module UartLogic {
+    stereotype: block_diagram
+
+    instances {
+        LOGIC: block(shape: rect, label: "UART Logic") {
+            items {
+                "UART driver"
+                "Baud: 115200"
+            }
+            connectors {
+                J_UART: connector(tag: "J_UART", label: "UART") {
+                    signals {
+                        tx:  out   pin: 1
+                        rx:  in    pin: 2
+                        gnd: inout pin: 3
+                    }
+                    expose { edge: right  pos: 5 }
+                }
+            }
+        } place: (0, 0)
+    }
+}

@@ -1,7 +1,10 @@
 # aelm-version: 0.2.1
-// Demonstrates all semiconductor parts in semiconductor.alib.
+// Demonstrates all semiconductor parts in semiconductor.alib, plus the
+// optical opto-family (Photodiode/Phototransistor/Optocoupler), which is
+// canonically defined in optical.alib (t43: stdlib duplicate consolidation).
 
 use "semiconductor.alib"
+use "optical.alib"
 
 module SemiconductorGallery {
     instances {

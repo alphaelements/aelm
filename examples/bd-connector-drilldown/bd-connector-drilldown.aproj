@@ -1,0 +1,7 @@
+project {
+    name: "bd-connector-drilldown"
+    sheets {
+        main: "system.aelm"
+        "board.aelm"
+    }
+}

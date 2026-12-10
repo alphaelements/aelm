@@ -1,0 +1,149 @@
+# aelm-version: 0.2.1
+// Ideal sources (BD-MEAS-002, Phase 4.5-B / #157)
+//
+// Independent: VDC, VAC, IDC, IAC.
+// Dependent (SPICE E/G/H/F): VCVS, VCCS, CCVS, CCCS.
+// `footprints {}` is intentionally omitted — ideal sources have no
+// physical-PCB footprint (BD-Symbol-Measurement §2 #4).
+
+library {
+    name: "@aelm/stdlib-sources"
+    version: "0.1.0"
+    license: "MIT OR Apache-2.0"
+    authors: ["Aelm Contributors"]
+    aelm_version: ">=0.1.0"
+}
+
+// ── Independent sources ──────────────────────────────────────────────
+
+part VDC {
+    params {
+        voltage: Volt = 5.0
+    }
+    pins {
+        p1: passive @1
+        p2: passive @2
+    }
+    symbol: voltage_source_dc
+    metadata {
+        description: "Ideal independent DC voltage source"
+        categories: ["source", "voltage", "dc"]
+    }
+}
+
+part VAC {
+    params {
+        amplitude: Volt = 1.0
+        frequency: Hertz = 1k
+    }
+    pins {
+        p1: passive @1
+        p2: passive @2
+    }
+    symbol: voltage_source_ac
+    metadata {
+        description: "Ideal independent AC voltage source"
+        categories: ["source", "voltage", "ac"]
+    }
+}
+
+part IDC {
+    params {
+        current: Ampere = 1.0
+    }
+    pins {
+        p1: passive @1
+        p2: passive @2
+    }
+    symbol: current_source_dc
+    metadata {
+        description: "Ideal independent DC current source"
+        categories: ["source", "current", "dc"]
+    }
+}
+
+part IAC {
+    params {
+        amplitude: Ampere = 1.0
+        frequency: Hertz = 1k
+    }
+    pins {
+        p1: passive @1
+        p2: passive @2
+    }
+    symbol: current_source_ac
+    metadata {
+        description: "Ideal independent AC current source"
+        categories: ["source", "current", "ac"]
+    }
+}
+
+// ── Dependent (controlled) sources — SPICE E/G/H/F ───────────────────
+
+part VCVS {
+    params {
+        gain: Float = 1.0
+    }
+    pins {
+        ctrl_p: input @1
+        ctrl_n: input @2
+        out_p: output @3
+        out_n: output @4
+    }
+    symbol: vcvs
+    metadata {
+        description: "Voltage-controlled voltage source (SPICE E)"
+        categories: ["source", "dependent", "spice_e"]
+    }
+}
+
+part VCCS {
+    params {
+        transconductance: Float = 1.0
+    }
+    pins {
+        ctrl_p: input @1
+        ctrl_n: input @2
+        out_p: output @3
+        out_n: output @4
+    }
+    symbol: vccs
+    metadata {
+        description: "Voltage-controlled current source (SPICE G)"
+        categories: ["source", "dependent", "spice_g"]
+    }
+}
+
+part CCVS {
+    params {
+        transresistance: Float = 1.0
+    }
+    pins {
+        ctrl_p: input @1
+        ctrl_n: input @2
+        out_p: output @3
+        out_n: output @4
+    }
+    symbol: ccvs
+    metadata {
+        description: "Current-controlled voltage source (SPICE H)"
+        categories: ["source", "dependent", "spice_h"]
+    }
+}
+
+part CCCS {
+    params {
+        gain: Float = 1.0
+    }
+    pins {
+        ctrl_p: input @1
+        ctrl_n: input @2
+        out_p: output @3
+        out_n: output @4
+    }
+    symbol: cccs
+    metadata {
+        description: "Current-controlled current source (SPICE F)"
+        categories: ["source", "dependent", "spice_f"]
+    }
+}

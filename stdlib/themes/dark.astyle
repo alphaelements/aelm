@@ -1,0 +1,44 @@
+// AELM Dark Theme — auto-loaded when `aelm render --theme dark` is set
+// and no explicit `.astyle` is supplied.
+
+background {
+    color: #1e1e1e;
+}
+
+grid {
+    color: #444444;
+    sub_color: #333333;
+    visible: true;
+}
+
+* {
+    stroke_color: #d8d8d8;
+    stroke_width: 0.25mm;
+    fill_color: #00000000;
+    opacity: 1.0;
+}
+
+text {
+    font_size: 1.27mm;
+    font_color: #e6e6e6;
+}
+
+wire {
+    color: #6fbf73;
+    width: 0.25mm;
+}
+
+bus {
+    color: #6c8cd5;
+    width: 0.5mm;
+}
+
+pin {
+    stroke_color: #d8d8d8;
+    stroke_width: 0.15mm;
+}
+
+error {
+    color: #ff6e6e;
+    font_size: 1.0mm;
+}

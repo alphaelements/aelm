@@ -1,0 +1,340 @@
+# aelm-version: 0.4.2
+// Performance stress test: 100+ instances, 100+ connections, multiple stdlib files.
+// Used by `benches/pipeline_stages.rs` for stdlib-heavy benchmarks.
+
+use "passive.alib"
+use "semiconductor.alib"
+use "connector.alib"
+use "ic.alib"
+use "power.alib"
+
+module StressTest {
+    ports {
+        VCC: power inout
+        GND: passive inout
+        USB_DP: passive in
+        USB_DM: passive in
+    }
+
+    instances {
+        // Power supply section (regulators + capacitors)
+        U_REG1: Regulator3Pin place: (0, 0)
+        U_REG2: Regulator3Pin place: U_REG1.out(40, 0)
+        C_IN1: Capacitor(value: 10u) place: U_REG1.in(0, -15)
+        C_IN2: Capacitor(value: 100n) place: C_IN1.p(10, 0)
+        C_OUT1: Capacitor(value: 10u) place: U_REG1.out(0, -15)
+        C_OUT2: Capacitor(value: 100n) place: C_OUT1.p(10, 0)
+        C_IN3: Capacitor(value: 10u) place: U_REG2.in(0, -15)
+        C_IN4: Capacitor(value: 100n) place: C_IN3.p(10, 0)
+        C_OUT3: Capacitor(value: 10u) place: U_REG2.out(0, -15)
+        C_OUT4: Capacitor(value: 100n) place: C_OUT3.p(10, 0)
+
+        //MCU section
+        U1: STM32F103C8 place: (0, 40)
+        C_MCU1: Capacitor(value: 100n) place: U1.VDD(0, -10)
+        C_MCU2: Capacitor(value: 100n) place: C_MCU1.p(10, 0)
+        C_MCU3: Capacitor(value: 100n) place: C_MCU2.p(10, 0)
+        C_MCU4: Capacitor(value: 4.7u) place: C_MCU3.p(10, 0)
+        R_RST: Resistor(value: 10k) place: U1.NRST(0, -10)
+        C_RST: Capacitor(value: 100n) place: R_RST.a(-10, 0)
+        Y1: Crystal place: U1.OSC_IN(-15, 0)
+        C_Y1: Capacitor(value: 20p) place: Y1.a(0, -10)
+        C_Y2: Capacitor(value: 20p) place: Y1.b(0, -10)
+
+        //SWD debug connector
+        J_SWD: Connector4 pins: { pin_1: VCC, pin_2: SWDIO, pin_3: SWCLK, pin_4: GND } place: U1.PA13(30, 0)
+        R_SWDIO: Resistor(value: 10k) place: J_SWD.SWDIO(-10, 0)
+        R_SWCLK: Resistor(value: 10k) place: J_SWD.SWCLK(-10, 0)
+
+        //UART section
+        J_UART: Connector4 pins: { pin_1: VCC, pin_2: TX, pin_3: RX, pin_4: GND } place: U1.PA9(30, 10)
+        R_TX: Resistor(value: 100) place: J_UART.TX(-10, 0)
+        R_RX: Resistor(value: 100) place: J_UART.RX(-10, 0)
+
+        //I2C pull-ups
+        R_SDA: Resistor(value: 4.7k) place: U1.PB7(30, 0)
+        R_SCL: Resistor(value: 4.7k) place: U1.PB6(30, 0)
+
+        //SPI section
+        R_MOSI: Resistor(value: 100) place: U1.PA7(30, 0)
+        R_MISO: Resistor(value: 100) place: U1.PA6(30, 0)
+        R_SCK: Resistor(value: 100) place: U1.PA5(30, 0)
+
+        //LED indicators (8 LEDs)
+        LED1: LED place: U1.PB0(30, 0)
+        R_LED1: Resistor(value: 330) place: LED1.a(-10, 0)
+        LED2: LED place: U1.PB1(30, 0)
+        R_LED2: Resistor(value: 330) place: LED2.a(-10, 0)
+        LED3: LED place: U1.PB2(30, 0)
+        R_LED3: Resistor(value: 330) place: LED3.a(-10, 0)
+        LED4: LED place: U1.PB3(30, 0)
+        R_LED4: Resistor(value: 330) place: LED4.a(-10, 0)
+        LED5: LED place: U1.PB4(30, 0)
+        R_LED5: Resistor(value: 330) place: LED5.a(-10, 0)
+        LED6: LED place: U1.PB5(30, 0)
+        R_LED6: Resistor(value: 330) place: LED6.a(-10, 0)
+        LED7: LED place: U1.PB8(30, 0)
+        R_LED7: Resistor(value: 330) place: LED7.a(-10, 0)
+        LED8: LED place: U1.PB9(30, 0)
+        R_LED8: Resistor(value: 330) place: LED8.a(-10, 0)
+
+        //Analog input section (4 channels)
+        R_AIN1: Resistor(value: 10k) place: U1.PA0(30, 0)
+        C_AIN1: Capacitor(value: 100n) place: R_AIN1.b(10, 0)
+        R_AIN2: Resistor(value: 10k) place: U1.PA1(30, 0)
+        C_AIN2: Capacitor(value: 100n) place: R_AIN2.b(10, 0)
+        R_AIN3: Resistor(value: 10k) place: U1.PA2(30, 0)
+        C_AIN3: Capacitor(value: 100n) place: R_AIN3.b(10, 0)
+        R_AIN4: Resistor(value: 10k) place: U1.PA3(30, 0)
+        C_AIN4: Capacitor(value: 100n) place: R_AIN4.b(10, 0)
+
+        //Op-amp signal conditioning (2 channels)
+        U_OA1: OpAmp place: R_AIN1.b(20, 0)
+        R_OA1_IN: Resistor(value: 10k) place: U_OA1.non_inv(-10, 0)
+        R_OA1_FB: Resistor(value: 100k) place: U_OA1.out(0, -10)
+        C_OA1_FB: Capacitor(value: 10p) place: R_OA1_FB.a(0, -8)
+        U_OA2: OpAmp place: R_AIN2.b(20, 0)
+        R_OA2_IN: Resistor(value: 10k) place: U_OA2.non_inv(-10, 0)
+        R_OA2_FB: Resistor(value: 100k) place: U_OA2.out(0, -10)
+        C_OA2_FB: Capacitor(value: 10p) place: R_OA2_FB.a(0, -8)
+
+        //Protection diodes
+        D1: Diode place: U_REG1.in(0, 10)
+        D2: Zener place: U_REG1.out(0, 10)
+        D3: TVS place: J_UART.TX(0, 10)
+        D4: TVS place: J_UART.RX(0, 10)
+        D5: Schottky place: U_REG2.in(0, 10)
+        D6: Schottky place: U_REG2.out(0, 10)
+
+        //MOSFET switches (4 channels)
+        Q1: NMOS place: (0, 120)
+        R_Q1G: Resistor(value: 10k) place: Q1.gate(-10, 0)
+        R_Q1D: Resistor(value: 100) place: Q1.drain(0, -10)
+        Q2: NMOS place: Q1.source(20, 0)
+        R_Q2G: Resistor(value: 10k) place: Q2.gate(-10, 0)
+        R_Q2D: Resistor(value: 100) place: Q2.drain(0, -10)
+        Q3: PMOS place: Q2.source(20, 0)
+        R_Q3G: Resistor(value: 10k) place: Q3.gate(-10, 0)
+        R_Q3D: Resistor(value: 100) place: Q3.drain(0, -10)
+        Q4: NPN place: Q3.source(20, 0)
+        R_Q4B: Resistor(value: 10k) place: Q4.base(-10, 0)
+        R_Q4C: Resistor(value: 1k) place: Q4.collector(0, -10)
+
+        //Connectors
+        J1: Connector8 place: (0, 160)
+        J2: Connector8 place: J1.pin_1(30, 0)
+        J3: Connector6 place: J2.pin_1(30, 0)
+        J4: Connector4 place: J3.pin_1(30, 0)
+        J5: Connector2 place: J4.pin_1(30, 0)
+
+        //Passive filter section
+        L1: Inductor(value: 10u) place: (0, 190)
+        C_F1: Capacitor(value: 100n) place: L1.b(10, 0)
+        L2: Inductor(value: 10u) place: C_F1.n(10, 0)
+        C_F2: Capacitor(value: 100n) place: L2.b(10, 0)
+        L3: Inductor(value: 4.7u) place: C_F2.n(10, 0)
+        C_F3: Capacitor(value: 47n) place: L3.b(10, 0)
+        R_F1: Resistor(value: 100) place: C_F3.n(10, 0)
+        R_F2: Resistor(value: 100) place: R_F1.b(10, 0)
+        C_F4: CapacitorP(value: 100u) place: R_F2.b(10, 0)
+
+        //Bulk decoupling
+        C_BULK1: CapacitorP(value: 100u) place: U_REG1.out(0, 25)
+        C_BULK2: CapacitorP(value: 100u) place: U_REG2.out(0, 25)
+        C_BULK3: Capacitor(value: 100n) place: C_BULK1.p(10, 0)
+        C_BULK4: Capacitor(value: 100n) place: C_BULK2.p(10, 0)
+
+        //Fuses
+        F1: Fuse place: VCC(-10, 0)
+        F2: Fuse place: U_REG2.in(-10, 0)
+
+        //Ferrite beads
+        FB1: FerriteBead place: U_REG1.out(10, 0)
+        FB2: FerriteBead place: U_REG2.out(10, 0)
+    }
+
+    connections {
+        //Power distribution
+        VCC -> F1.a
+        F1.b -> D1.a
+        D1.b -> U_REG1.in
+        U_REG1.in -> C_IN1.p
+        U_REG1.in -> C_IN2.p
+        C_IN1.n -> GND
+        C_IN2.n -> GND
+        U_REG1.out -> C_OUT1.p
+        U_REG1.out -> C_OUT2.p
+        C_OUT1.n -> GND
+        C_OUT2.n -> GND
+        U_REG1.gnd -> GND
+        U_REG1.out -> FB1.a
+        FB1.b -> C_BULK1.p
+        C_BULK1.n -> GND
+        FB1.b -> C_BULK3.p
+        C_BULK3.n -> GND
+
+        //Second regulator
+        U_REG1.out -> F2.a
+        F2.b -> D5.a
+        D5.b -> U_REG2.in
+        U_REG2.in -> C_IN3.p
+        U_REG2.in -> C_IN4.p
+        C_IN3.n -> GND
+        C_IN4.n -> GND
+        U_REG2.out -> C_OUT3.p
+        U_REG2.out -> C_OUT4.p
+        C_OUT3.n -> GND
+        C_OUT4.n -> GND
+        U_REG2.gnd -> GND
+        U_REG2.out -> FB2.a
+        FB2.b -> C_BULK2.p
+        C_BULK2.n -> GND
+        FB2.b -> C_BULK4.p
+        C_BULK4.n -> GND
+        D2.a -> GND
+        D2.b -> U_REG1.out
+        D6.a -> GND
+        D6.b -> U_REG2.out
+
+        //MCU power
+        FB1.b -> U1.VDD
+        U1.VDD -> C_MCU1.p
+        U1.VDD -> C_MCU2.p
+        U1.VDD -> C_MCU3.p
+        U1.VDD -> C_MCU4.p
+        C_MCU1.n -> GND
+        C_MCU2.n -> GND
+        C_MCU3.n -> GND
+        C_MCU4.n -> GND
+        U1.VSS -> GND
+
+        //MCU reset
+        FB1.b -> R_RST.a
+        R_RST.b -> U1.NRST
+        C_RST.p -> U1.NRST
+        C_RST.n -> GND
+
+        //Crystal oscillator
+        U1.OSC_IN -> Y1.a
+        U1.OSC_OUT -> Y1.b
+        Y1.a -> C_Y1.p
+        Y1.b -> C_Y2.p
+        C_Y1.n -> GND
+        C_Y2.n -> GND
+
+        //SWD
+        J_SWD.SWDIO -> R_SWDIO.a
+        R_SWDIO.b -> U1.PA13
+        J_SWD.SWCLK -> R_SWCLK.a
+        R_SWCLK.b -> U1.PA14
+
+        //UART
+        U1.PA9 -> R_TX.a
+        R_TX.b -> J_UART.TX
+        J_UART.RX -> R_RX.a
+        R_RX.b -> U1.PA10
+        D3.a -> J_UART.TX
+        D3.b -> GND
+        D4.a -> J_UART.RX
+        D4.b -> GND
+
+        //I2C
+        FB1.b -> R_SDA.a
+        R_SDA.b -> U1.PB7
+        FB1.b -> R_SCL.a
+        R_SCL.b -> U1.PB6
+
+        //SPI
+        U1.PA7 -> R_MOSI.a
+        U1.PA6 -> R_MISO.b
+        U1.PA5 -> R_SCK.a
+
+        //LEDs
+        FB1.b -> R_LED1.a
+        R_LED1.b -> LED1.a
+        LED1.b -> U1.PB0
+        FB1.b -> R_LED2.a
+        R_LED2.b -> LED2.a
+        LED2.b -> U1.PB1
+        FB1.b -> R_LED3.a
+        R_LED3.b -> LED3.a
+        LED3.b -> U1.PB2
+        FB1.b -> R_LED4.a
+        R_LED4.b -> LED4.a
+        LED4.b -> U1.PB3
+        FB1.b -> R_LED5.a
+        R_LED5.b -> LED5.a
+        LED5.b -> U1.PB4
+        FB1.b -> R_LED6.a
+        R_LED6.b -> LED6.a
+        LED6.b -> U1.PB5
+        FB1.b -> R_LED7.a
+        R_LED7.b -> LED7.a
+        LED7.b -> U1.PB8
+        FB1.b -> R_LED8.a
+        R_LED8.b -> LED8.a
+        LED8.b -> U1.PB9
+
+        //Analog inputs
+        R_AIN1.b -> U1.PA0
+        C_AIN1.p -> U1.PA0
+        C_AIN1.n -> GND
+        R_AIN2.b -> U1.PA1
+        C_AIN2.p -> U1.PA1
+        C_AIN2.n -> GND
+        R_AIN3.b -> U1.PA2
+        C_AIN3.p -> U1.PA2
+        C_AIN3.n -> GND
+        R_AIN4.b -> U1.PA3
+        C_AIN4.p -> U1.PA3
+        C_AIN4.n -> GND
+
+        //Op-amp channels
+        R_OA1_IN.b -> U_OA1.non_inv
+        U_OA1.inv -> U_OA1.out
+        U_OA1.out -> R_OA1_FB.a
+        R_OA1_FB.b -> U_OA1.inv
+        C_OA1_FB.p -> R_OA1_FB.a
+        C_OA1_FB.n -> R_OA1_FB.b
+        R_OA2_IN.b -> U_OA2.non_inv
+        U_OA2.inv -> U_OA2.out
+        U_OA2.out -> R_OA2_FB.a
+        R_OA2_FB.b -> U_OA2.inv
+        C_OA2_FB.p -> R_OA2_FB.a
+        C_OA2_FB.n -> R_OA2_FB.b
+
+        //MOSFET switches
+        U1.PB10 -> R_Q1G.a
+        R_Q1G.b -> Q1.gate
+        Q1.drain -> R_Q1D.a
+        Q1.source -> GND
+        U1.PB11 -> R_Q2G.a
+        R_Q2G.b -> Q2.gate
+        Q2.drain -> R_Q2D.a
+        Q2.source -> GND
+        U1.PB12 -> R_Q3G.a
+        R_Q3G.b -> Q3.gate
+        Q3.drain -> R_Q3D.a
+        Q3.source -> FB1.b
+        U1.PB13 -> R_Q4B.a
+        R_Q4B.b -> Q4.base
+        Q4.collector -> R_Q4C.a
+        R_Q4C.b -> FB1.b
+        Q4.emitter -> GND
+
+        //Filter chain
+        L1.a -> FB2.b
+        L1.b -> C_F1.p
+        C_F1.n -> GND
+        L2.a -> C_F1.p
+        L2.b -> C_F2.p
+        C_F2.n -> GND
+        L3.a -> C_F2.p
+        L3.b -> C_F3.p
+        C_F3.n -> GND
+        R_F1.a -> C_F3.p
+        R_F1.b -> R_F2.a
+        R_F2.b -> C_F4.p
+        C_F4.n -> GND
+    }
+}

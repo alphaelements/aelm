@@ -1,0 +1,409 @@
+# aelm-version: 0.2.1
+// Standard connectors
+
+library {
+    name: "@aelm/stdlib-connector"
+    version: "0.1.0"
+    license: "MIT OR Apache-2.0"
+    authors: ["AELM Contributors"]
+    aelm_version: ">=0.1.0"
+}
+
+part Connector1 {
+    pins {
+        pin_1: passive @1
+    }
+    symbol: connector(count: 1)
+    footprints {
+        default: "PinHeader_1x01_P2.54mm"
+        alternatives: ["TestPoint_Pad_1.0x1.0mm"]
+    }
+    metadata {
+        description: "1-pin connector"
+        categories: ["connector"]
+    }
+}
+
+part Connector2 {
+    pins {
+        pin_1: passive @1
+        pin_2: passive @2
+    }
+    symbol: connector(count: 2)
+    footprints {
+        default: "PinHeader_1x02_P2.54mm"
+    }
+    metadata {
+        description: "2-pin connector"
+        categories: ["connector"]
+    }
+}
+
+part Connector3 {
+    pins {
+        pin_1: passive @1
+        pin_2: passive @2
+        pin_3: passive @3
+    }
+    symbol: connector(count: 3)
+    footprints {
+        default: "PinHeader_1x03_P2.54mm"
+        alternatives: ["Molex_KK-254_AE-6410-03A_1x03_P2.54mm"]
+    }
+    metadata {
+        description: "3-pin connector"
+        categories: ["connector"]
+    }
+}
+
+part Connector4 {
+    pins {
+        pin_1: passive @1
+        pin_2: passive @2
+        pin_3: passive @3
+        pin_4: passive @4
+    }
+    symbol: connector(count: 4)
+    footprints {
+        default: "PinHeader_1x04_P2.54mm"
+        alternatives: ["Molex_KK-254_AE-6410-04A_1x04_P2.54mm"]
+    }
+    metadata {
+        description: "4-pin connector"
+        categories: ["connector"]
+    }
+}
+
+part Connector5 {
+    pins {
+        pin_1: passive @1
+        pin_2: passive @2
+        pin_3: passive @3
+        pin_4: passive @4
+        pin_5: passive @5
+    }
+    symbol: connector(count: 5)
+    footprints {
+        default: "PinHeader_1x05_P2.54mm"
+        alternatives: ["Molex_KK-254_AE-6410-05A_1x05_P2.54mm"]
+    }
+    metadata {
+        description: "5-pin connector"
+        categories: ["connector"]
+    }
+}
+
+part Connector6 {
+    pins {
+        pin_1: passive @1
+        pin_2: passive @2
+        pin_3: passive @3
+        pin_4: passive @4
+        pin_5: passive @5
+        pin_6: passive @6
+    }
+    symbol: connector(count: 6)
+    footprints {
+        default: "PinHeader_1x06_P2.54mm"
+        alternatives: ["Molex_KK-254_AE-6410-06A_1x06_P2.54mm"]
+    }
+    metadata {
+        description: "6-pin connector"
+        categories: ["connector"]
+    }
+}
+
+part Connector8 {
+    pins {
+        pin_1: passive @1
+        pin_2: passive @2
+        pin_3: passive @3
+        pin_4: passive @4
+        pin_5: passive @5
+        pin_6: passive @6
+        pin_7: passive @7
+        pin_8: passive @8
+    }
+    symbol: connector(count: 8)
+    footprints {
+        default: "PinHeader_1x08_P2.54mm"
+        alternatives: ["PinHeader_1x08_P1.27mm"]
+    }
+    metadata {
+        description: "8-pin connector"
+        categories: ["connector"]
+    }
+}
+
+part Connector10 {
+    pins {
+        pin_1: passive @1
+        pin_2: passive @2
+        pin_3: passive @3
+        pin_4: passive @4
+        pin_5: passive @5
+        pin_6: passive @6
+        pin_7: passive @7
+        pin_8: passive @8
+        pin_9: passive @9
+        pin_10: passive @10
+    }
+    symbol: connector(count: 10)
+    footprints {
+        default: "PinHeader_1x10_P2.54mm"
+        alternatives: ["PinHeader_1x10_P1.27mm"]
+    }
+    metadata {
+        description: "10-pin connector"
+        categories: ["connector"]
+    }
+}
+
+part Connector12 {
+    pins {
+        pin_1: passive @1
+        pin_2: passive @2
+        pin_3: passive @3
+        pin_4: passive @4
+        pin_5: passive @5
+        pin_6: passive @6
+        pin_7: passive @7
+        pin_8: passive @8
+        pin_9: passive @9
+        pin_10: passive @10
+        pin_11: passive @11
+        pin_12: passive @12
+    }
+    symbol: connector(count: 12)
+    footprints {
+        default: "PinHeader_1x12_P2.54mm"
+        alternatives: ["PinHeader_1x12_P1.27mm"]
+    }
+    metadata {
+        description: "12-pin connector"
+        categories: ["connector"]
+    }
+}
+
+// ── Dual-row connectors (2x N) — DIP numbering ──────────────────────────
+// Pin numbering follows DIP convention: pins 1..N on the LEFT (top→bottom),
+// pins N+1..2N on the RIGHT (top→bottom). The body width auto-expands so
+// per-side labels never overlap.
+
+part Connector2x4 {
+    pins {
+        pin_1: passive @1
+        pin_2: passive @2
+        pin_3: passive @3
+        pin_4: passive @4
+        pin_5: passive @5
+        pin_6: passive @6
+        pin_7: passive @7
+        pin_8: passive @8
+    }
+    symbol: connector(left: 4, right: 4)
+    footprints {
+        default: "PinHeader_2x04_P2.54mm"
+        alternatives: ["PinHeader_2x04_P1.27mm"]
+    }
+    metadata {
+        description: "8-pin dual-row connector (2x4)"
+        categories: ["connector", "dual-row"]
+    }
+}
+
+part Connector2x5 {
+    pins {
+        pin_1: passive @1
+        pin_2: passive @2
+        pin_3: passive @3
+        pin_4: passive @4
+        pin_5: passive @5
+        pin_6: passive @6
+        pin_7: passive @7
+        pin_8: passive @8
+        pin_9: passive @9
+        pin_10: passive @10
+    }
+    symbol: connector(left: 5, right: 5)
+    footprints {
+        default: "PinHeader_2x05_P2.54mm"
+        alternatives: ["PinHeader_2x05_P1.27mm", "IDC_2x05_P2.54mm"]
+    }
+    metadata {
+        description: "10-pin dual-row connector (2x5) — common for ISP/AVR programmers"
+        categories: ["connector", "dual-row"]
+    }
+}
+
+part Connector2x10 {
+    pins {
+        pin_1: passive @1
+        pin_2: passive @2
+        pin_3: passive @3
+        pin_4: passive @4
+        pin_5: passive @5
+        pin_6: passive @6
+        pin_7: passive @7
+        pin_8: passive @8
+        pin_9: passive @9
+        pin_10: passive @10
+        pin_11: passive @11
+        pin_12: passive @12
+        pin_13: passive @13
+        pin_14: passive @14
+        pin_15: passive @15
+        pin_16: passive @16
+        pin_17: passive @17
+        pin_18: passive @18
+        pin_19: passive @19
+        pin_20: passive @20
+    }
+    symbol: connector(left: 10, right: 10)
+    footprints {
+        default: "PinHeader_2x10_P2.54mm"
+        alternatives: ["PinHeader_2x10_P1.27mm", "IDC_2x10_P2.54mm"]
+    }
+    metadata {
+        description: "20-pin dual-row connector (2x10)"
+        categories: ["connector", "dual-row"]
+    }
+}
+
+// ── Dual-row connectors with alternating (chidori / 千鳥) numbering ──────
+// Pin number assignment matches a real 2-row pin header footprint:
+// pin 1 = top-left, pin 2 = top-right, pin 3 = next row left, pin 4 = next
+// row right, ... ending at the bottom row. Use this when the symbol pin
+// numbers must line up with the physical pad numbering (KiCad / Eagle
+// PinHeader_2xN footprints).
+
+part Connector2x4Alt {
+    pins {
+        pin_1: passive @1
+        pin_2: passive @2
+        pin_3: passive @3
+        pin_4: passive @4
+        pin_5: passive @5
+        pin_6: passive @6
+        pin_7: passive @7
+        pin_8: passive @8
+    }
+    symbol: connector(left: 4, right: 4, numbering: 1)
+    footprints {
+        default: "PinHeader_2x04_P2.54mm"
+        alternatives: ["PinHeader_2x04_P1.27mm"]
+    }
+    metadata {
+        description: "8-pin dual-row connector (2x4) — alternating numbering"
+        categories: ["connector", "dual-row", "alternating"]
+    }
+}
+
+part Connector2x5Alt {
+    pins {
+        pin_1: passive @1
+        pin_2: passive @2
+        pin_3: passive @3
+        pin_4: passive @4
+        pin_5: passive @5
+        pin_6: passive @6
+        pin_7: passive @7
+        pin_8: passive @8
+        pin_9: passive @9
+        pin_10: passive @10
+    }
+    symbol: connector(left: 5, right: 5, numbering: 1)
+    footprints {
+        default: "PinHeader_2x05_P2.54mm"
+        alternatives: ["PinHeader_2x05_P1.27mm", "IDC_2x05_P2.54mm"]
+    }
+    metadata {
+        description: "10-pin dual-row connector (2x5) — alternating numbering (ISP/SWD)"
+        categories: ["connector", "dual-row", "alternating"]
+    }
+}
+
+part Connector2x10Alt {
+    pins {
+        pin_1: passive @1
+        pin_2: passive @2
+        pin_3: passive @3
+        pin_4: passive @4
+        pin_5: passive @5
+        pin_6: passive @6
+        pin_7: passive @7
+        pin_8: passive @8
+        pin_9: passive @9
+        pin_10: passive @10
+        pin_11: passive @11
+        pin_12: passive @12
+        pin_13: passive @13
+        pin_14: passive @14
+        pin_15: passive @15
+        pin_16: passive @16
+        pin_17: passive @17
+        pin_18: passive @18
+        pin_19: passive @19
+        pin_20: passive @20
+    }
+    symbol: connector(left: 10, right: 10, numbering: 1)
+    footprints {
+        default: "PinHeader_2x10_P2.54mm"
+        alternatives: ["PinHeader_2x10_P1.27mm", "IDC_2x10_P2.54mm"]
+    }
+    metadata {
+        description: "20-pin dual-row connector (2x10) — alternating numbering"
+        categories: ["connector", "dual-row", "alternating"]
+    }
+}
+
+// ── Asymmetric dual-row connector (DIO header) ──────────────────────────
+// Left/right pin counts differ (14/13) — sequential numbering: pins 1..14
+// on the LEFT (top→bottom), pins 15..27 on the RIGHT (top→bottom, no
+// DIP-style U-shape reversal). Matches a 1x27 header footprint (no
+// standard 2xNN KiCad footprint exists for an unequal split) — the
+// symbol's explicit `numbering: 2` ("sequential") is required here because
+// the connector template's default (`numbering: 0`, "dip") wraps the right
+// column bottom→top; alternates offer a 2x14 header (13 pads left
+// unpopulated) for boards that prefer a symmetric physical part.
+part Connector27Dio {
+    pins {
+        pin_1: passive @1
+        pin_2: passive @2
+        pin_3: passive @3
+        pin_4: passive @4
+        pin_5: passive @5
+        pin_6: passive @6
+        pin_7: passive @7
+        pin_8: passive @8
+        pin_9: passive @9
+        pin_10: passive @10
+        pin_11: passive @11
+        pin_12: passive @12
+        pin_13: passive @13
+        pin_14: passive @14
+        pin_15: passive @15
+        pin_16: passive @16
+        pin_17: passive @17
+        pin_18: passive @18
+        pin_19: passive @19
+        pin_20: passive @20
+        pin_21: passive @21
+        pin_22: passive @22
+        pin_23: passive @23
+        pin_24: passive @24
+        pin_25: passive @25
+        pin_26: passive @26
+        pin_27: passive @27
+    }
+    symbol: connector(left: 14, right: 13, numbering: 2)
+    footprints {
+        default: "PinHeader_1x27_P2.54mm"
+        alternatives: ["PinHeader_2x14_P2.54mm"]
+    }
+    metadata {
+        description: "27-pin asymmetric dual-row connector (2x14/13) — 23-signal DIO header with GND/VCC guard pins on both ends"
+        categories: ["connector", "dual-row", "dio"]
+    }
+}
+

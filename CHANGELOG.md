@@ -20,6 +20,697 @@ cut via `scripts/release.sh`.
 
 ## [Unreleased]
 
+### Added
+
+- **`aelm doc build` / `doc export`: Japanese text, font control and an external
+  Typst CLI.** A subset of Noto Sans JP is bundled, so Japanese Markdown renders
+  without installed fonts. The frontmatter keys `font` (alias of `font_sans`),
+  `font_sans` and `font_serif` choose the body families. `--font-path <DIR>`
+  (repeatable) and the `:`-separated `AELM_FONT_PATHS` add font directories,
+  `--no-bundled-cjk-fonts` drops the bundled Japanese font, and `--typst-bin
+  <PATH>` / `AELM_TYPST_BIN` compile with an external Typst CLI (0.12.0 or
+  newer). New diagnostics: `E_DOC_008` (no Typst compiler), `W_DOC_004`
+  (external CLI too old or unusable, built-in compiler used), `W_DOC_005`
+  (font directory missing), `W_DOC_006` (font family not installed, or no CJK
+  font available). The MCP `doc_build` / `doc_export` tools do not take the new
+  options; the environment variables set for the MCP server still apply.
+
+- **`aelm export-drilldown` and MCP `export_drilldown`: a hierarchical block
+  diagram as one linked SVG per module level.** `aelm export-drilldown <file>
+  --out-dir <dir>` writes `<Module>.svg` for the root and every module reached
+  through module references (fixed depth limit 16, no depth option), wraps each
+  resolved reference block in an `<a href="<Child>.svg">` link, and reports
+  unresolved references (`E_DDN_001`), cycles (`E_DDN_002`) and over-deep chains
+  (`E_DDN_003`) as diagnostics without linking them. `--json` returns the file
+  list, the parent/child hierarchy and the diagnostics; the MCP tool returns the
+  same envelope with each level's SVG text attached.
+
+- **Monochrome default for `block_diagram`, `.astyle` colours per block.** A
+  `stereotype: block_diagram` module is drawn in grey scale (frames, text,
+  connections, arrows) instead of the colour theme; other stereotypes keep
+  their colours. An adjacent or `--style` `.astyle` colours only what it names:
+  `#BLOCK { fill_color: #rrggbb; stroke_color: #rrggbb; }` for a block, instance
+  or group (a `#NAME` that names nothing is reported as `E_MON_001`), and
+  `wire { color: #rrggbb; }` for connections. A colour that is not `#RRGGBB` /
+  `#RRGGBBAA` (`red`, `#12345`) is reported as `E051` instead of being ignored;
+  every stylesheet diagnostic prints the stylesheet path and line.
+
+- **Stylesheet diagnostics on every surface; MCP `astyle_source`.** The
+  `.astyle` mistakes above (`E050` syntax, `E051` colour, `E_MON_001` unknown
+  `#NAME`) are reported with the same code and line by `aelm render`
+  (stderr), `aelm pipeline` (JSON `diagnostics`, `success: false`), the WASM
+  `get_group_diagnostics_with_style` export and the LSP for an open `.astyle`
+  (checked against its sibling `.aelm`). The MCP `render_svg` / `render_png`
+  tools take an `astyle_source` argument and return those diagnostics next to
+  the image. A `circuit` module keeps its historical opaque block bodies
+  whatever a stylesheet says; only a `block_diagram` takes `fill_color`.
+
+- **Per-connection `edge_style` in `connections {}`.** A connection can end in
+  `[line_style: dashed, arrowhead: triangle, label: "FB"]` (after `via:`,
+  before `note:`) to change how that one wire is drawn: `arrowhead` /
+  `arrowtail` / `endcap` / `line_style` / `line_width` / `label`, the same six
+  keys as a `flow {}` edge. The block is presentation only: netlist, DRC and
+  routing topology are unchanged, and a style-only edit does not re-route.
+  Mistakes are `E_EDG_001` (empty `[]`), `E_EDG_002` (unknown key),
+  `E_EDG_003` (unknown value), `W_EDG_004` (duplicate key, last wins) and
+  `E_EDG_005` (`line_width` <= 0) and `W_EDG_006` (style block on a `==` bundle
+  connection, which has no effect), each with `line:column` and a hint. CLI,
+  WASM, LSP and the MCP `validate` / `render_svg` tools report and draw it
+  identically.
+- **Block frame style cascade (`border-style`, `stroke_width`).** A block's
+  frame line width and line style now resolve per key through individual
+  `#NAME {}` > enclosing-group `#NAME {}` (innermost wins, up to 8 levels) >
+  global `* {}` > default, so `#POWER_DOMAIN { border-style: dashed; }` dashes
+  every block inside it. `border-style` accepts `solid` / `dashed`;
+  `stroke_width` must be greater than 0. An invalid value is `E_BST_002`
+  reported at its declaration (the next layer applies), an unknown hyphenated
+  key is `E_BST_001`, and nesting beyond 8 groups is `W_BST_003`. Styles never
+  affect connectivity or DRC; existing diagrams render unchanged.
+
+- **Block diagram sub-item flow endpoints, port bundles, and routed flow
+  edges.** In `flow {}`, `IR.ModuleDef -> EST.NetlistBuilder` anchors each end
+  on the named `items {}` row of its block; an undeclared sub-item is
+  `E_BD_007`. `block(...) { ports { ... } }` ports are now routable pins, so
+  `bundles { A.out == B.in }` between blocks routes as one bundle wire that
+  meets the drawn port stubs. Flow edges are routed with right angles around
+  intervening blocks (honouring `[arrowhead:, line_style:, ...]` edge styles),
+  falling back to a curve plus a `flow:<from>-><to>` warning when no route
+  exists. New example: `aelm examples` `block-items`.
+
+- **Connector mate lines through module-reference boundaries.** A `<=>` mate
+  whose endpoint names a module-reference instance now draws its harness line
+  to the connector glyph on that reference's boundary.
+
+- **Instance field display system.** `fields {}` blocks control which
+  metadata is drawn on the schematic — standard fields (`designator`,
+  `value`, `type_name`, `footprint`, `mpn`, `manufacturer`, `datasheet`,
+  `description`), free-form custom metadata keys, and virtual
+  format-only fields — declared once at the part level as a library
+  default and optionally overridden per instance. Text position (`offset`),
+  9-way anchor shorthand, rotation, and `format: "${field}"` composition are
+  all configurable; stylesheets may additionally decorate a field's `color`,
+  `font_size`, and `font_weight` via `fields.<id>.<prop>` selectors
+  (structural properties are rejected from stylesheets with `W_STYLE_001`).
+  In VS Code, field labels support drag-to-reposition and numpad (1-9)
+  anchor selection. New CLI subcommands `aelm fields list` / `aelm fields
+  set`, and a new MCP `set_field_display` tool plus an expanded
+  `get_part_info` fields section, expose the same control from outside the
+  editor. Existing circuits with no `fields {}` block render unchanged.
+
+- **Timing chart `cursors {}` block.** Vertical cursor lines at any slot
+  position (fractional allowed) with optional labels. Three height modes:
+  `full` (all signals, default), `signals` (`from:` / `to:` signal range),
+  and `absolute` (`y0:` / `y1:` in grid cells). Dashed lines (1.0/0.5 mm)
+  distinguish cursors from the slot grid. Invalid cursors emit
+  `E_TIMING_CURSOR` with the cursor id and reason.
+
+- **Timing chart rendering quality (Phase 3-5).** Clock arrows align with
+  edge slopes, inter-signal edge arrows snap to transition points, diamond
+  bus transitions, dimension lines, grid/frame/separator decoration, and
+  font hierarchy for head/foot/slot labels.
+
+- **`aelm parts search` zero-match hint (t239).** When `--json` output has
+  no results, the envelope now carries a `data.hint` field pointing at
+  `list_symbols()`: a missing part name is a missing `part` definition, not
+  a reason to draw a new `symbol {}` — aelm symbols are shared template
+  references (`SymbolRef { template_name, params }`), not owned per-part.
+  The MCP `search_parts` tool passes the same field through unchanged.
+
+- **Discoverable public-module metadata.** Catalog `index-v1` entries may now
+  publish additive description, author, license, parameter, and category
+  fields without breaking legacy indexes. `aelm lib info --kind module`
+  exposes the metadata in text and JSON, while the VS Code Activity Bar
+  searches it and displays it in catalog previews.
+
+- **Per-instance module override rendering.** Bare published-parameter
+  references now retain IR provenance so `overrides {}` values affect the
+  selected module instance's actual layout. `aelm layout` accepts
+  `--instance-path Root/instance[/instance...]`, and VS Code hierarchy
+  drill-down sends the same path through the WASM renderer. Compound
+  expressions that depend on an overridable parameter are rejected with
+  `E_PARAM_002` instead of silently rendering a stale value.
+
+- **VS Code Activity Bar catalog GUI.** Multiple local and immutable
+  cached-Git catalogs can be searched and filtered from a unified TreeView,
+  including project-only mode, versions/yanked/lock state, favorites, and
+  recent items. Sidebar thumbnails and pan/zoom editor previews render parts
+  and modules through the real CLI and use a checksum-keyed 50 MB LRU cache.
+  Confirmed GUI actions add+fetch dependencies without auto-placement, fork
+  modules, inspect/update vendor content, edit published overrides, and open
+  immutable definitions.
+
+- **Editable local forks of external modules.** `aelm lib fork` copies a
+  checksum-verified locked module and its relative dependency closure from
+  `.aelm-vendor/` or the immutable shared cache into a new local path library,
+  renames the selected module definition with AST spans, records
+  `meta { forked_from { id, version, commit, forked_at } }`, and atomically
+  adds the library to the project. It rejects public-scope names, collisions,
+  path escapes, symbolic-link escapes, and non-empty output directories.
+  `aelm lib fork-diff` compares the editable copy with the currently locked
+  upstream and reports version/commit fallback failures. The MCP server
+  exposes the same mutation as `fork_module`.
+
+- **Project-bundled vendor library cache.** `aelm lib vendor` copies every
+  `libraries {}` Git source's immutable content from the shared
+  `~/.cache/aelm/git/` cache into a project-local `.aelm-vendor/packages/`
+  directory (plus a `vendor-manifest.toml` recording origin/commit/checksum
+  metadata), so a project directory becomes fully portable and buildable
+  offline without a live network connection or a populated shared cache.
+  `.aelm-vendor/`, when present, is preferred over the shared cache during
+  library resolution (falling back per-library when a given entry was not
+  vendored). `aelm lib vendor-status` reports freshness against `aelm.lock`
+  and flags manual edits to the vendored copy (recommending `aelm lib fork`
+  once that command ships). `aelm lib vendor-update` re-resolves
+  `aelm.lock` and refreshes the vendored copy in one step. `aelm lib fetch`
+  / `aelm lib update` now hard-error (downgradable via `--force`) when a
+  newly resolved lock would leave an existing `.aelm-vendor/` stale.
+
+- **Public library modules.** `aelm lib search`, `info`, and `list` now
+  accept `--kind module` alongside their existing part catalog behavior;
+  catalog JSON exposes immutable locators and dependencies for module-aware
+  MCP and editor clients.
+
+- **Block diagrams: rich block bodies with auto-scale, items, nesting,
+  and styling.** `block(...)` instances now render a full body that
+  grows to fit its content:
+  - `items { }` rows are drawn under a separator beneath the title
+    (UML-class-diagram style); the block auto-scales to fit them.
+  - `background:` (CSS hex) fills the block, and `corner_radius:`
+    (grid units) rounds its corners.
+  - The block title is drawn inside the top of the body.
+  - `display { }` nests child blocks visually inside a parent at their
+    parent-relative `place:` offset. Display nesting is presentation
+    only — no connection lines are drawn and the children take no part
+    in nets or DRC; real electrical structure belongs in a
+    drilled-down child diagram.
+
+- **Block diagrams: boundary connectors.** A `block(...)` body may now
+  declare `connectors { J1: connector(tag:, label:) { signals { } expose
+  { edge:, pos: } } }`. Each exposed connector is drawn as one compact
+  edge-connector glyph (a half-circle bump on the named edge, placed
+  block-relative along that edge) with its tag/label inside the block,
+  instead of listing every signal pin on the boundary. The block
+  auto-scales so each connector's position fits on its edge.
+
+- **Block diagrams: connector mates and propagation.** A module-level
+  `connectors { J1 <=> J2 }` block mates two exposed connectors with the
+  `<=>` operator, drawing a single thick line between their boundary
+  glyphs to represent the physical harness. Exposed connectors propagate
+  up the hierarchy (through type-reference drill-down only) until they are
+  mated — a mated connector terminates and no longer appears at the layer
+  above, mirroring a plugged-in physical connector. The engine enforces
+  project-wide tag uniqueness, one-mate-per-connector, and checks signal
+  name/direction compatibility between mated connectors, with diagnostics
+  for duplicate tags, double mates, unexposed targets, and signal
+  mismatches.
+
+- **Block diagrams: DRC rules for blocks and connectors.** The DRC
+  engine now validates block-diagram-specific constraints:
+  - `E_BD_005`: referencing a `display {}` convenience-nested child
+    block in `connections {}` or `bundles {}` is an error — display
+    nesting is visual only; use type-reference drill-down for real
+    connections.
+  - `W_BD_104`: block ports declared via `ports {}` but not connected
+    in any `connections {}` or `bundles {}` entry emit a warning.
+  - `W_CN_104`: a connector with neither `expose {}` nor a `<=>` mate
+    emits a warning — it is unreachable from outside the module.
+  - Connector propagation diagnostics (`E_CN_002` duplicate tag,
+    `E_CN_003` re-mate, `E_CN_004` unexposed target, `W_CN_101`
+    signal name mismatch, `W_CN_102` direction conflict) are now
+    surfaced through the DRC check pipeline.
+  - `DrcConfig` gains `check_block_diagram` and `check_connectors`
+    flags (both default `true`) to selectively disable these checks.
+  - The `E_BD_005` code was previously misused for `rot:` / `mirror:`
+    rejection on blocks and flow_nodes; that check is now `E_BD_006`.
+
+- **Block diagrams: drill-down integration and visual differentiation.**
+  Block diagrams now distinguish, both visually and in the editor, between
+  a block that has an implementation and one that does not:
+  - A resolved module reference (`AMP1: Amplifier`) renders a `≡`
+    drill-down icon at its bottom-right; `F12` / `Ctrl+Click` opens the
+    referenced module. An unresolved reference renders with a dashed
+    border and a `!` warning icon; a leaf `block()` primitive draws plain
+    with no icon and is not drillable.
+  - The hierarchy depth limit was removed — modules and blocks can now be
+    nested to arbitrary depth. Only circular references are rejected
+    (`E_HIR_001`).
+  - `block()` and `flow_node()` primitives now appear in the editor
+    outline (Document Symbols) as children of their module, alongside
+    regular instances and nets.
+
+- **Block diagrams: edge-style customization.** Connection and bundle
+  edges now accept `arrowhead:`, `endcap:`, and `line_style:` properties
+  that override the default arrow and line rendering. Supported
+  arrowheads: `arrow` (default), `diamond`, `circle`, `none`.
+  Line styles: `solid` (default), `dashed`, `dotted`.
+
+- **Block diagrams: module-reference blocks.** Instances that reference
+  another module (`AMP1: Amplifier`) now render as properly sized block
+  bodies with per-side port layout. Ports declared via `ports {}` on
+  the referenced module appear as labelled stubs on the matching block
+  boundary side, with slot-based spacing that adapts to port count.
+  The block body auto-scales to fit all ports and the title text.
+
+- **Block diagrams: bundle name label positioning.**
+  `BundleStyle.label_position` (`start` / `middle` / `end`) controls
+  where bundle-name labels appear along bundle edges.
+
+- **Block diagrams: connector pin-assignment DRC.** Three new DRC rules
+  strengthen connector quality:
+  - `W_CN_105`: a connector signal without an explicit `pin:` assignment
+    emits a warning.
+  - `E_CN_007`: duplicate `pin:` numbers within the same connector are
+    an error.
+  - `E_CN_008`: mated connectors whose pin assignments do not match
+    (by signal name) are an error.
+
+- **Block-diagram examples.** Three complete block-diagram samples added
+  to `examples/`: basic, intermediate (with drill-down), and advanced
+  (edge styles + connectors). The all-phases fixture
+  (`tests/fixtures/block_all_phases.aelm`) now covers P0–P11.
+
+- **Block diagrams: nested real-connection children with
+  `block(...) { instances {} }` (BD-BlockDiagram §6.2.1, v3).** A
+  `block(...)` primitive can now own its own `instances {}` (part /
+  module-ref / block / flow_node) and `connections {}` directly. The
+  children render inside the parent block's frame at local
+  coordinates (their `place:` is offset from the block's top-left)
+  while joining the outer module's electrical graph for DRC, netlist,
+  and propagation. This gives the author one syntax that does both
+  visual grouping (previously `display {}`, electrically inert) and
+  real wiring (previously only at module top level). The block
+  bottom-up auto-scale grows to enclose the children. A new sample
+  `examples/bd-block-nested/system.aelm` shows the form.
+
+- **Block diagrams: v3 nested children are interactive (BD-BlockDiagram
+  §6.2.1).** Clicks now land on the inner child inside a `block(...) {
+  instances { ... } }`, not the parent block. Each nested instance is
+  selectable, highlightable, and drag-movable inside its parent's
+  frame, lockable via `lock:`, and deletable — the same operations
+  the `display {}` children already had. Drags rewrite the child's
+  parent-relative `place:` via `apply_block_nested_child_move`
+  (scoped to v3 nested-child positions so a top-level
+  `module { instances { ... } }` entry with the same name is never
+  accidentally rewritten).
+
+- **Block diagrams: module-ref boundary connectors propagate visually
+  (BD-Connector §6, v3.1).** A module-ref placed in a parent
+  block-diagram now draws the *child* module's exposed connectors as
+  label-only glyphs on its outer boundary, matching where their
+  physical connections come out. Previously the propagation was
+  electrical only — DRC and mate resolution saw the connector but the
+  canvas did not, so an `MCU: Mcu` block had a blank edge even when
+  `Mcu` declared a `J_A: connector(... expose { ... })`.
+
+- **Block diagrams: `InteractiveKind::BlockNestedChild` (v3.2-C).**
+  V3 nested children (`block(...) { instances {} }`) now emit a
+  distinct `block_nested_child` kind in the interactive projection
+  instead of sharing `block_display_child`. The WebView hit-test and
+  gesture dispatch distinguish them without relying on ID prefix
+  parsing alone.
+
+- **Block diagrams: grandchild recursive support (v3.2-B).** Blocks
+  nested inside blocks (`block { instances { block { instances { R1 }
+  } } }`) are now hit-testable, selectable, and emit correct
+  `InteractiveItem` entries with multi-level ID paths
+  (`block_nested_child:OUTER/INNER/R1`). Reverse-sync (move / lock /
+  delete) already supported arbitrary nesting depth and required no
+  changes.
+
+- **Block diagrams: standalone module boundary connectors (v3.2-A).**
+  Rendering a module standalone (`aelm render -m Mcu`) now draws its
+  module-level exposed connectors as edge glyphs on the layout bounds,
+  previewing where they will appear when the module is used as a
+  module-ref in a parent diagram.
+
+- **`aelm analyze geometry`: post-render geometry debug + automated
+  Findings.** A new `analyze` subcommand exposes rendered-geometry data
+  (shapes/texts/pins, `InteractiveItem` bboxes) as structured JSON for
+  CLI/MCP consumption, so drawing correctness can be checked
+  mechanically instead of only by eye. Four initial checks run by
+  default and report `findings[]` (paired with `severity`/`confidence`,
+  mirroring DRC diagnostics): `grid-alignment` (pin tips on-grid),
+  `text-interference` (overlapping text/shape bboxes),
+  `line-interference` (wires/stubs crossing text or symbol bodies), and
+  `bbox-consistency` (interactive hit-box vs. actual drawn geometry,
+  both overflow and oversized-padding directions). `--raw` includes the
+  full geometry dump, `--findings-only` drops the `interactive_items`
+  projection for a lean payload, and `--severity <error|warning|info|hint>`
+  sets the reporting threshold (default: warning and above).
+
+- **Block diagrams: frameless visual-grouping variant (`shape: none`).**
+  `block(shape: none) { instances { ... } }` renders as a plain visual
+  group with no border — only its own label text and its children draw.
+  Electrical integration, local coordinates, and auto-sizing are
+  unchanged from a normal `instances {}` nest; only the border draw
+  step is skipped. Intended for grouping instances that are
+  electrically independent but should read as one cluster (e.g. a
+  decoupling-cap cluster next to an IC), without implying drill-down or
+  module semantics. A frameless block can still contain a drillable
+  child (an instance whose type resolves to a module definition) — the
+  child's own border, label, and drill-down indicator render normally,
+  independent of the parent's frameless styling. The label doubles as
+  a click/drag handle for the whole group: clicking it always selects
+  and moves the parent, even when children are packed edge-to-edge and
+  would otherwise cover the entire clickable area; hovering the
+  margin around a frameless group previews its selectable bounds with
+  a thin dashed outline.
+
+- **CLI: `aelm render` now accepts `.aproj` project files.** When given
+  a `.aproj` file, all sheets in the project's `sheets {}` tree are
+  rendered in one command, producing one output file per sheet
+  (`<sheet_name>.<ext>`) in the output directory. Existing per-sheet
+  `.aelm` rendering is unchanged.
+
+- **SVG pin candidate suggestion.** `aelm lib suggest-pins <src.svg>`
+  analyses an SVG file without `<aelm:pin>` elements and lists all
+  vertices and edge midpoints with recommended directions, so an AI or
+  GUI can choose which points to promote to real pins before calling
+  `aelm lib compile`. The MCP tool `suggest_symbol_pins` exposes the
+  same capability.
+
+### Fixed
+
+- **VS Code catalog GUI previews now follow the active color theme.** Part
+  and module previews in the AELM Catalog were always rendered with the
+  light-theme black stroke color, making symbols nearly invisible against a
+  dark editor background. `aelm parts info --render-symbol` gained a
+  `--theme light|dark` flag (module previews already had `aelm render
+  --theme`), and the VS Code extension now detects the WebView's actual
+  background luminance and re-renders automatically on theme change.
+
+- **stdlib `Capacitor` symbol: pin positions now land on the half-pitch
+  grid.** The pin base was `±0.15` grid units (`0.381mm`) — off the
+  `1.27mm` half-pitch grid every other stdlib 2-terminal symbol (e.g.
+  `Resistor`) already respects — which fired a false-positive
+  `grid-alignment` geometry warning on every circuit placing a
+  `Capacitor` instance. Pin bases now sit at `±0.5` grid units; a short
+  connector line bridges the unchanged plate visuals (`±0.15`) to the
+  new pin base, so the rendered symbol is pixel-identical.
+
+- **stdlib `CapacitorPolarized`, `Crystal`, and `LED` symbols: pin
+  positions now land on the half-pitch grid.** Same bug class as the
+  `Capacitor` fix above (`CapacitorPolarized` pin base was `±0.15` grid
+  units, `Crystal` was `±0.28`, `LED` was `±0.3` — all off the `1.27mm`
+  half-pitch grid), each firing a false-positive `grid-alignment`
+  geometry warning on every circuit placing one of these instances.
+  Pin bases now sit at `±0.5` grid units for all three; a short
+  connector line bridges each symbol's unchanged visual geometry to
+  the new pin base, so the rendered symbols are pixel-identical.
+
+- **Block diagrams: connector boundary no longer leaks per-signal
+  text.** The upper-layer boundary now shows only the connector's
+  `label` (or `tag`) — for example `UART` — as required by
+  BD-Connector §8 ("external side: simplified glyph + tag/label
+  only"). The individual signal list (`tx [1]`, `rx [2]`, `gnd [3]`)
+  belongs in the drill-down view and is no longer drawn on the parent
+  block boundary.
+
+- **Block diagrams: connector mates now resolve across nested
+  drill-down.** Connector DRC (`E_CN_002`/`E_CN_003`/`E_CN_004`,
+  `W_CN_101`/`W_CN_102`) previously ran propagation with an empty
+  module map, so a connector defined at a deeper drill-down level
+  could not be mated by a `<=>` at the top level — `E_CN_004` fired
+  even on a well-formed hierarchy. The propagation engine now
+  receives the full module map and resolves connectors across the
+  whole drill-down chain, as specified by BD-Connector §6.3. A new
+  `run_drc_with_modules` API exposes this behaviour to callers that
+  hold the full module set; `run_drc` keeps the previous
+  single-module signature.
+
+- **Markdown Preview: flow-chart arrowheads no longer render as
+  oversized triangles in dark themes.** The injected theme CSS now
+  sets `fill: currentColor; stroke: none` on filled `<polygon>`
+  elements, preventing the SVG-default `stroke-width: 1` from
+  inflating arrowheads into shapes that obscure process-node
+  rectangles.
+
+- **Net taps: `bind` keyword for implicit-supply auto-connection.** A
+  net tap can now be written `G1: net GND bind` (or
+  `bind(radius: N)` for an explicit search radius) to auto-connect
+  every unconnected, electrical-type-compatible pin within range at
+  save/build time, instead of requiring an explicit `-> GND` wire per
+  pin. Resolution runs after layout (tap positions are known) and
+  before routing:
+  - candidates are filtered by `PartDef` pin electrical type
+    (Power/Ground taps only bind `Power`/`Ground`/`Passive` pins)
+    before distance is even computed;
+  - ties between same-net taps break by Manhattan distance ascending,
+    then tap ID ascending, so results are deterministic;
+  - a pin within radius of bind taps on two *different* nets is a
+    hard `E_BIND_001` error — auto-bind refuses to guess;
+  - every synthesized wire carries `ConnectionOrigin::AutoBind { tap_id,
+    distance }` provenance and emits an informational `I_BIND_001`
+    diagnostic, so the decision is inspectable and never silent.
+  Default search radius is 20 grid units (50.8 mm at the standard
+  2.54 mm pitch).
+
+- **Routing: `directional_sequential_astar` no longer fails outright on
+  dense-pin-row circuits.** The directional backend's 2-endpoint-plus-`via:`
+  routing branch (`route_waypoint_chain`'s `PinGranular` case) called only
+  the tier-1 pin-granular foreign-tip predicate with no fallback, unlike
+  every other directional routing path — a leg whose only tier-1 route
+  crossed a same-component sibling pin's own stub corridor (the RP2350A/
+  USBMicroB dense-pin-package shape) failed the whole net outright instead
+  of escalating to the tier-2/tier-3 fallbacks already used elsewhere. It
+  now escalates through the same 3-tier cascade
+  (`route_edge_with_retry_directional`) as the rest of the backend.
+  Separately, the mid-route foreign pin-stub-crossing detector
+  (`route_path_pin_wire_crossing_diagnostics`) was scanning a wire's own
+  endpoint cells, not just its middle segments as documented — on a
+  densely-packed pin row, a wire's own endpoint cell can be a
+  multi-owner stub-corridor cell shared with a neighboring pin, which the
+  detector misread as a foreign crossing and fed into the conflict-directed
+  rip-up loop as an unfixable "violation" (rip-up cannot resolve a
+  crossing baked into the pin's own position). Both fixes measurably
+  improve `circuits/pochi-dio/mcu.aelm` under `directional_sequential_astar`:
+  routing failure to 0 errors, 79 spurious warnings to 0, and wire-vs-label
+  fallback ratio from 22/103 to 66/103 (sequential routes 103/103 as real
+  wires — full parity is not yet reached, tracked separately).
+
+### Changed
+
+- **`.aproj` `sheets {}` is now a flat list with a `main:` root.** The nested
+  `"system.aelm" { "board.aelm" }` form is no longer accepted; write
+  `sheets { main: "system.aelm"  "board.aelm" }` instead. Without `main:` the
+  first entry is the root. The drill-down hierarchy comes from module-reference
+  types inside the sheets, not from the project file. The VS Code extension's
+  sheet pre-loader reads the new shape.
+
+- **stdlib: `Photodiode`, `Phototransistor`, and `Optocoupler` are now
+  defined only in `optical.alib`.** These three parts were previously
+  duplicated in both `semiconductor.alib` (pins: `anode`/`cathode`,
+  `C`/`E`, `a`/`k`/`c`/`e`) and `optical.alib` (pins: `a`/`k`, `c`/`e`)
+  with inconsistent pin casing between the two copies. The
+  `semiconductor.alib` copies were removed; `optical.alib` is now the
+  single canonical definition, and its lowercase pin names
+  (`a`/`k`/`c`/`e`) are the ones to use. If an existing circuit has
+  `use "semiconductor.alib"` and references one of these three parts,
+  add `use "optical.alib"` — the DRC-E009 "unresolved part reference"
+  error for these specific part names now includes this migration hint.
+
+- **Routing: nets with `electrical_type: power/ground` now render in
+  label mode regardless of name pattern.** Previously the wire/label
+  auto-switch (`determine_render_mode`) only recognized power/ground
+  nets by hardcoded name patterns (`VCC`, `VDD`, `GND`, ...), so a net
+  declared `power` or `ground` in a module's `nets{}` block with a
+  non-matching name (e.g. `DVDD_CORE: power`) routed as a plain wire
+  instead of a label. The declared `electrical_type` is now consulted
+  first; name-pattern matching remains a fallback for nets that don't
+  declare one, so existing undeclared `VCC`/`GND`-style nets are
+  unaffected.
+
+- **Block diagrams: connector mate model.** Connectors now belong to the
+  child block that owns them and are drawn on that child's own boundary —
+  including when the child is nested inside a parent block at any depth. A
+  parent never re-publishes a child's connector onto its own surface; the
+  child block must be incorporated inline for its connector to appear.
+  Connectors mate with `connectors { A.B.J1 <=> C.J2 }` using the full
+  inline-block dot-path, and a single harness line is drawn between the two
+  glyphs. The earlier multi-level `interfaces {}` / `surface {}` visibility
+  gate is removed. Drilling into a child still shows the connector expanded
+  as a housing with its signal pins.
+
+- **Project sheets validated independently.** Each `.aproj` `sheets {}`
+  drill-down view is checked as its own self-contained top-level view, so a
+  connector-bearing sheet that incorporates its children inline no longer
+  reports a false "not incorporated by the root" error (`E_CN_010`).
+
+- **Large file splits (SRP refactoring).** Six oversized source files
+  were split into responsibility-based submodule directories:
+  `reverse_sync.rs` (10 k → 7 sub-modules), `ir_builder.rs` (9 k → 8),
+  `ast_builder.rs` (6 k → 7), `schematic.rs` (8 k → 8),
+  `lib.rs` in aelm-wasm (8 k → 9), and `custom-editor.ts` (4 k → 10).
+  Public APIs and behaviour are unchanged.
+
+- **Interactive core: registration-based design.** Introduced
+  `AnnotationKindDef` registry and `move-handler-factory.ts` strategy
+  table so that adding a new annotation kind requires only a table
+  entry, not per-kind handler functions.
+
+- **Routing: `wavefront_negotiated` reinstated as an implemented `router_profile`.**
+  A prior draft of this changelog entry (pre-t325) removed
+  `wavefront_negotiated` as unusable; it was reinstated and brought to a
+  usable quality bar under t325's PoC effort instead. `router_profile` now
+  recognizes six tokens (`sequential_astar`, `directional_sequential_astar`,
+  `partitioned_parallel`, `negotiated_astar`, `wavefront_negotiated`,
+  `dijkstra_oracle`), five of which are implemented (`dijkstra_oracle`
+  remains reserved/unimplemented). See `scripts/check-router-profile-doc-sync.sh`
+  (below, under Internal) for the gate that keeps this token list in sync
+  with `aelm-mcp/docs/dsl-reference.md` and
+  `wiki/Reference/AI-DSL-Reference.en.md` going forward.
+
+### Tests
+
+- **Interactive ops E2E suite (162 tests).** `interactive_ops_e2e.rs`
+  (50 tests) and `interactive_ops_extended_e2e.rs` (112 tests) cover
+  all `ReverseSync` operations — move, rotate, lock, visibility,
+  delete, wire reconnect, vertex move — plus roundtrip IR verification,
+  composite sequences, hit-test/bounds integration, and edge cases.
+
+- **Capability matrix.** `interactive_capability_matrix.rs` (4 tests)
+  pins the `InteractiveItem` capability sets for note, plot, calc_var,
+  and figure kinds.
+
+- **Nested drill-down × port / bundle / connector coverage.** Four
+  single-concern fixtures (`tests/fixtures/drilldown_*.aelm`) plus
+  6 DRC integration tests
+  (`crates/aelm-drc/tests/nested_drilldown_connectivity.rs`),
+  4 render pipeline tests
+  (`crates/aelm-render/tests/nested_drilldown_render.rs`), and
+  3 CLI E2E tests verify that plain ports, bundle ports, and
+  connectors each propagate independently and together through up
+  to 3 levels of module-reference drill-down.
+
+### Internal
+
+- **`router_profile` doc-sync gate.** `scripts/check-router-profile-doc-sync.sh`
+  (wired into `lefthook.yml`'s `pre-push` hook) fails the push if the
+  `router_profile` token set diverges between
+  `aelm-render::routing::problem::RouterProfile::ALL`, `aelm-ir`'s
+  `RouterProfile::from_dsl_str`, `aelm-mcp/docs/dsl-reference.md`, and
+  `wiki/Reference/AI-DSL-Reference.en.md`. Closes the gap that let
+  `wavefront_negotiated` ship undocumented in both files when it was
+  reintroduced — three separate review agents had to catch the same drift
+  by hand. A matching `crates/aelm-render/src/routing/problem/tests.rs`
+  pair of unit tests pins `RouterProfile::ALL`'s length and variant names
+  so a forgotten `ALL` entry fails locally, not just at push time.
+- **`circuits/waypoint-free/` fixture.** A new real-circuit fixture with no
+  `via:` waypoints in any connection, added so `wavefront_negotiated`
+  (which does not support waypoints) has a fixture it can actually route,
+  alongside the existing waypoint-heavy `circuits/pochi-dio/` fixtures.
+  Verified to route successfully under all 5 implemented backends
+  (`sequential_astar`, `directional_sequential_astar`,
+  `partitioned_parallel`, `negotiated_astar`, `wavefront_negotiated`).
+- **N-way routing-backend comparison harness.**
+  `crates/aelm-cli/tests/routing_backend_comparison.rs` gained a
+  `RouterProfile::ALL`/`is_implemented`-driven N-way comparison
+  (`IMPLEMENTED_PROFILES`, `test_compare_all_backends_on_mcu`) alongside
+  its original 2-way `mcu-direct-wiring.aelm` tests, so adding a 6th
+  backend extends the comparison automatically instead of needing a new
+  hand-written pairwise test.
+- **`wavefront_negotiated` convergence-check perf fix.** Net-convergence
+  bookkeeping in `routing/backend/wavefront/{growth,negotiate,union_find}.rs`
+  switched from `Vec<NetId>`/O(n) linear scans and per-call `UnionFind`
+  clones to a maintained component counter (O(1) `all_merged`) and
+  `HashSet`-backed converged-net tracking (O(1) membership), removing
+  redundant `.clone()` calls in the per-superstep hot loop.
+- **Directional backend: `route_waypoint_chain`'s `PinGranular` branch now
+  escalates past tier 1.** Previously it called only
+  `find_route_avoiding_foreign_tips_directional` (hard-blocked tier 1) with
+  no fallback, on the assumption that its caller already had a last-resort
+  escape hatch — true only for `route_edge_with_retry_directional`'s own
+  call sites, never for `route_waypoint_chain` itself. That made the
+  directional backend's `via:`-waypoint path stricter than every other
+  directional routing path, failing `circuits/pochi-dio/mcu.aelm`'s dense
+  RP2350A pin-row net (`U1.iovdd_4 -> V_IOVDD_4.pin via: (73, 65)`)
+  outright instead of falling through to tier 2/3. Fixed to call
+  `route_edge_with_retry_directional` (the same 3-tier cascade every other
+  directional path already uses); `mcu.aelm` now routes successfully under
+  `directional_sequential_astar`, and the previously-`#[ignore]`d
+  `test_directional_waypoint_branch_uses_pin_granular_foreign_tip_exemption`
+  is re-enabled.
+- **Test suite speed.** `scripts/gate.sh`'s test step now runs on
+  `cargo-nextest` (parallel test binaries) instead of plain `cargo test`,
+  the removed `wavefront_negotiated` backend's own E2E coverage is gone,
+  and `aelm-render`'s A*-routing hot path now builds with `opt-level = 2`
+  under the `dev`/`test` Cargo profiles (the shipped `--release` profile is
+  unaffected). Combined effect: the full workspace suite drops from ~232s
+  to under 20s, and `aelm layout` on a moderately complex circuit drops
+  from ~10s to ~1s under a plain (non-release) local build.
+- **`docs/project-map.toml` and the lefthook pre-commit gate that
+  regenerated it are removed.** The auto-generated project map went
+  unconsulted in practice; code navigation now relies on `grep`/`Read`
+  directly.
+
+## [0.7.4] - 2026-08-29
+
+### Fixed
+
+- **Routing: wires no longer pass through foreign pin stubs (t307).**
+  All routing backends (A*, directional, sequential) now treat pin stubs
+  belonging to other nets as obstacles. Previously a wire routed for net A
+  could run through the stub of a pin belonging to net B, creating a
+  visually misleading overlap that looked like an unintended short. The
+  obstacle map marks each stub segment as blocked for every net except
+  the stub's own, so routing detours around foreign stubs while still
+  allowing same-net wires to reach their own pins.
+
+- **Routing: junction dots generated where same-net wires pass through
+  pin stubs (t312).** When a routed wire for net N legitimately passes
+  through the stub of another pin on the same net N, a junction dot is
+  now rendered at the crossing point. Previously the crossing was
+  visually ambiguous — it looked identical to wires that merely overlap
+  without connecting.
+
+- **VS Code: error/warning text overlays removed from the canvas
+  (t304).** DRC errors and warnings previously rendered as Rust-side
+  text overlays directly on the schematic canvas, duplicating the
+  information already shown in the VS Code Problems panel. The overlays
+  are removed; all diagnostics are now unified in the Problems panel.
+
+### Changed
+
+- **Routing: A* search and DRC overlay optimized for congested circuits
+  (t305).** The A* heuristic and obstacle lookup are faster on circuits
+  with many pins in close proximity, reducing layout time on congested
+  boards. DRC overlay rendering skips redundant passes.
+
+## [0.6.0] - 2026-05-21
+
+### Added
+
+- **WASM renderer: interactive recalculation API**
+  (`@alphaelements/aelm-renderer`). Four new source-level WASM
+  functions that let browser-side consumers extract calculation
+  inputs, evaluate formulas with overridden variable values, and
+  re-render diagrams — all without re-running layout or routing:
+  - `list_calc_inputs(source)` — returns calc variable / formula
+    metadata for building input UIs.
+  - `list_plots_from_source(source)` — returns plot axis and trace
+    metadata.
+  - `evaluate(source, overrides)` — re-evaluates formulas and plot
+    traces after variable changes (target < 100 ms).
+  - `render_with_overrides(source, overrides, config)` — one-shot
+    SVG rendering with overridden variables.
+- `EvaluatedValue::try_parse` in `aelm-ir` — parses user input
+  strings into typed values (`"10k"` → `Si(10, Kilo)`,
+  `"42"` → `Integer(42)`).
+
+## [0.5.1] - 2026-05-20
+
+### Added
+
+- **CLI binaries in GitHub Releases.** Each `v*` tag now builds and
+  uploads pre-compiled `aelm` CLI binaries for Linux x86_64, macOS
+  aarch64 (Apple Silicon), and Windows x86_64. Archives include a
+  SHA256 checksum file. This unblocks `aelm-mcp` users who previously
+  had no way to obtain the CLI without access to the private source
+  repository.
+- **AI integration (MCP) section in the VSCode extension README.**
+  Documents how to download the CLI, install the `aelm-mcp` MCP
+  server, and configure Claude Code / Claude Desktop / Cursor.
+
 ## [0.5.0] - 2026-05-20
 
 ### Added

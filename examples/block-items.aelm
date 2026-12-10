@@ -1,0 +1,54 @@
+# aelm-version: 0.6.0
+// Block diagram with inner items, a port bundle, and sub-item flow edges.
+//
+// - `items { ... }` lists rows drawn inside the block under its title.
+// - `ports { ... }` with a bundle type becomes a routable pin: the
+//   `bundles { ... }` link below routes between the two block ports.
+// - `flow { IR.ModuleDef -> EST.NetlistBuilder }` anchors each end of the
+//   flow edge on the named item row; edges are routed with right angles
+//   around any block in between.
+
+bundle DataBus {
+    signals {
+        data: bidirectional
+    }
+}
+
+module LayerStack {
+    stereotype: block_diagram
+
+    instances {
+        IR: block(shape: rect, label: "aelm-ir") {
+            ports {
+                types_out: DataBus out right.6
+            }
+            items {
+                ModuleDef
+                InstanceDef
+                ConnectionDef
+                PinDef
+            }
+        } place: (0, 0)
+
+        EST: block(shape: rect, label: "aelm-estimator") {
+            ports {
+                types_in: DataBus in left.6
+            }
+            items {
+                NetlistBuilder
+                Stamper
+                Solver
+                ThermalModel
+            }
+        } place: (26, 0)
+    }
+
+    bundles {
+        IR.types_out == EST.types_in
+    }
+
+    flow {
+        IR.ModuleDef -> EST.NetlistBuilder
+        IR.PinDef -> EST.Solver
+    }
+}

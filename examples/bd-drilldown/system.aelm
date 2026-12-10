@@ -1,0 +1,19 @@
+# aelm-version: 0.6.0
+// L1 — top-level system (drill-down entry point).
+// F12 on BOARD_A / BOARD_B jumps to the module definition.
+
+use "./board.aelm"
+
+module System {
+    stereotype: block_diagram
+
+    instances {
+        BOARD_A: Board place: (0, 0)
+        BOARD_B: Board place: (24, 0)
+        EXT: block(shape: rect, label: "External Device") place: (48, 0)
+    }
+
+    flow {
+        BOARD_A -> BOARD_B -> EXT
+    }
+}

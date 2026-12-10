@@ -1,0 +1,256 @@
+# aelm-version: 0.2.1
+// Standard semiconductor components
+
+library {
+    name: "@aelm/stdlib-semiconductor"
+    version: "0.1.0"
+    license: "MIT OR Apache-2.0"
+    authors: ["AELM Contributors"]
+    aelm_version: ">=0.1.0"
+}
+
+part Diode {
+    pins {
+        a: passive @1
+        k: passive @2
+    }
+    symbol: diode
+    footprints {
+        default: "SOD-323"
+        alternatives: ["SOD-123", "SMA", "SMB"]
+    }
+    metadata {
+        description: "General purpose diode"
+        categories: ["semiconductor", "diode"]
+    }
+}
+
+part LED {
+    pins {
+        a: passive @1
+        k: passive @2
+    }
+    symbol: led
+    footprints {
+        default: "0603"
+        alternatives: ["0805", "1206"]
+    }
+    metadata {
+        description: "Light emitting diode"
+        categories: ["semiconductor", "led"]
+    }
+}
+
+part Zener {
+    params {
+        voltage: Volt = 3.3
+    }
+    pins {
+        a: passive @1
+        k: passive @2
+    }
+    symbol: zener
+    footprints {
+        default: "SOD-323"
+        alternatives: ["SOD-123", "SMA"]
+    }
+    metadata {
+        description: "Zener diode"
+        categories: ["semiconductor", "diode", "zener"]
+    }
+}
+
+part NPN {
+    pins {
+        b: input @1
+        c: output @2
+        e: passive @3
+    }
+    symbol: transistor_npn
+    footprints {
+        default: "SOT-23"
+        alternatives: ["SOT-223", "TO-92"]
+    }
+    metadata {
+        description: "NPN bipolar transistor"
+        categories: ["semiconductor", "transistor", "bjt"]
+    }
+}
+
+part PNP {
+    pins {
+        b: input @1
+        c: output @2
+        e: passive @3
+    }
+    symbol: transistor_pnp
+    footprints {
+        default: "SOT-23"
+        alternatives: ["SOT-223", "TO-92"]
+    }
+    metadata {
+        description: "PNP bipolar transistor"
+        categories: ["semiconductor", "transistor", "bjt"]
+    }
+}
+
+part NMOS {
+    pins {
+        g: input @1
+        d: output @2
+        s: passive @3
+    }
+    symbol: transistor_nmos
+    footprints {
+        default: "SOT-23"
+        alternatives: ["SOT-223", "DPAK"]
+    }
+    metadata {
+        description: "N-channel MOSFET"
+        categories: ["semiconductor", "transistor", "mosfet"]
+    }
+}
+
+part PMOS {
+    pins {
+        g: input @1
+        d: output @2
+        s: passive @3
+    }
+    symbol: transistor_pmos
+    footprints {
+        default: "SOT-23"
+        alternatives: ["SOT-223", "DPAK"]
+    }
+    metadata {
+        description: "P-channel MOSFET"
+        categories: ["semiconductor", "transistor", "mosfet"]
+    }
+}
+
+part Schottky {
+    pins {
+        a: passive @1
+        k: passive @2
+    }
+    symbol: schottky
+    footprints {
+        default: "SOD-323"
+        alternatives: ["SOD-123", "SMA"]
+    }
+    metadata {
+        description: "Schottky diode"
+        categories: ["semiconductor", "diode", "schottky"]
+    }
+}
+
+part TVS {
+    params {
+        voltage: Volt = 5.0
+    }
+    pins {
+        a: passive @1
+        k: passive @2
+    }
+    symbol: tvs
+    footprints {
+        default: "SOD-323"
+        alternatives: ["SMA", "SMB"]
+    }
+    metadata {
+        description: "Transient voltage suppressor"
+        categories: ["semiconductor", "diode", "tvs"]
+    }
+}
+
+part Crystal {
+    params {
+        frequency: Hertz = 16M
+    }
+    pins {
+        p1: passive @1
+        p2: passive @2
+    }
+    symbol: crystal
+    footprints {
+        default: "HC-49"
+        alternatives: ["SMD-3225", "SMD-5032"]
+    }
+    metadata {
+        description: "Crystal oscillator"
+        categories: ["semiconductor", "crystal"]
+    }
+}
+
+part NMOS_Enh {
+    pins {
+        g: input @1
+        d: output @2
+        s: passive @3
+    }
+    symbol: transistor_nmos_enh
+    footprints {
+        default: "SOT-23"
+        alternatives: ["SOT-223", "DPAK"]
+    }
+    metadata {
+        description: "N-channel enhancement MOSFET"
+        categories: ["semiconductor", "transistor", "mosfet"]
+    }
+}
+
+part NMOS_Dep {
+    pins {
+        g: input @1
+        d: output @2
+        s: passive @3
+    }
+    symbol: transistor_nmos_dep
+    footprints {
+        default: "SOT-23"
+        alternatives: ["SOT-223", "DPAK"]
+    }
+    metadata {
+        description: "N-channel depletion MOSFET"
+        categories: ["semiconductor", "transistor", "mosfet"]
+    }
+}
+
+part PMOS_Enh {
+    pins {
+        g: input @1
+        d: output @2
+        s: passive @3
+    }
+    symbol: transistor_pmos_enh
+    footprints {
+        default: "SOT-23"
+        alternatives: ["SOT-223", "DPAK"]
+    }
+    metadata {
+        description: "P-channel enhancement MOSFET"
+        categories: ["semiconductor", "transistor", "mosfet"]
+    }
+}
+
+part PMOS_Dep {
+    pins {
+        g: input @1
+        d: output @2
+        s: passive @3
+    }
+    symbol: transistor_pmos_dep
+    footprints {
+        default: "SOT-23"
+        alternatives: ["SOT-223", "DPAK"]
+    }
+    metadata {
+        description: "P-channel depletion MOSFET"
+        categories: ["semiconductor", "transistor", "mosfet"]
+    }
+}
+
+// NOTE (t43): Photodiode/Phototransistor/Optocoupler are defined exclusively
+// in optical.alib — this file previously carried a duplicate with
+// inconsistent pin naming (anode/cathode, uppercase C/E). Use
+// `use "optical.alib"` for these parts.

@@ -1,0 +1,384 @@
+# aelm-version: 0.2.1
+// Standard IC components
+
+library {
+    name: "@aelm/stdlib-ic"
+    version: "0.1.0"
+    license: "MIT OR Apache-2.0"
+    authors: ["AELM Contributors"]
+    aelm_version: ">=0.1.0"
+}
+
+part OpAmp {
+    pins {
+        inp: input @1
+        inm: input @2
+        out: output @3
+        vcc: power @4
+        vee: power @5
+    }
+    symbol: op_amp
+    footprints {
+        default: "SOIC-8"
+        alternatives: ["DIP-8", "MSOP-8"]
+    }
+    metadata {
+        description: "Operational amplifier"
+        categories: ["ic", "analog", "opamp"]
+    }
+}
+
+// Dual op-amp (LM358-style). The `units {}` block splits the 8-pin package
+// into two signal gates (A, B) plus a dedicated power block (PWR), each
+// drawn as its own symbol on the schematic. Signal gates use the triangle
+// `op_amp_signal` template (INP/INM/OUT), and the power block uses the
+// small rectangular `op_amp_power` template (VCC/VEE).
+//
+// An instance `U1: LM358` becomes three symbols: `U1A`, `U1B`, `U1_PWR`.
+// Use `U1: LM358 expand: false` (#139) to instead render a single package-
+// level IC symbol with all 8 pins.
+part LM358 {
+    pins {
+        out_a: output @1
+        inm_a: input @2
+        inp_a: input @3
+        gnd: ground @4
+        inp_b: input @5
+        inm_b: input @6
+        out_b: output @7
+        vcc: power @8
+    }
+    // Package-level fallback used when the instance opts out of expansion
+    // via `expand: false`. An 8-pin IC with 4 pins on each side mirrors the
+    // physical package layout.
+    symbol: ic(left: 4, right: 4)
+    units {
+        A {
+            pins: {
+                inp: inp_a
+                inm: inm_a
+                out: out_a
+            }
+            symbol: op_amp_signal
+        }
+        B {
+            pins: {
+                inp: inp_b
+                inm: inm_b
+                out: out_b
+            }
+            symbol: op_amp_signal
+        }
+        _PWR {
+            pins: {
+                vcc: vcc
+                vee: gnd
+            }
+            symbol: op_amp_power
+        }
+    }
+    footprints {
+        default: "SOIC-8"
+        alternatives: ["DIP-8"]
+    }
+    metadata {
+        description: "Dual operational amplifier"
+        categories: ["ic", "analog", "opamp", "dual"]
+    }
+}
+
+part Regulator3Pin {
+    params {
+        output_voltage: Volt = 5.0
+    }
+    pins {
+        vin: power @1
+        gnd: ground @2
+        vout: power @3
+    }
+    symbol: regulator_3pin
+    footprints {
+        default: "TO-220"
+        alternatives: ["TO-252", "SOT-223"]
+    }
+    metadata {
+        description: "3-terminal linear voltage regulator (LM78xx-style)"
+        categories: ["ic", "power", "regulator"]
+    }
+}
+
+part OpAmpSignal {
+    pins {
+        INP: input @1
+        INM: input @2
+        OUT: output @3
+    }
+    symbol: op_amp_signal
+    footprints {
+        default: "Virtual"
+    }
+    metadata {
+        description: "Op-amp signal unit (triangle, no supply pins — use as abstract amplifier)"
+        categories: ["ic", "analog", "opamp"]
+    }
+}
+
+part OpAmpPower {
+    pins {
+        VCC: power @1
+        VEE: power @2
+    }
+    symbol: op_amp_power
+    footprints {
+        default: "Virtual"
+    }
+    metadata {
+        description: "Op-amp power unit (supply rails block — pairs with OpAmpSignal)"
+        categories: ["ic", "analog", "opamp"]
+    }
+}
+
+// ── Generic rectangular ICs (flexible-width body via `symbol: ic(...)`) ──
+// The `ic(left: N, right: M)` template auto-sizes the body width based on
+// pin label lengths, so longer net names widen the rectangle automatically.
+
+part Timer555 {
+    pins {
+        gnd: ground @1
+        trig: input @2
+        out: output @3
+        rst: input @4
+        ctrl: input @5
+        thr: input @6
+        dis: passive @7
+        vcc: power @8
+    }
+    symbol: ic(left: 4, right: 4)
+    footprints {
+        default: "DIP-8"
+        alternatives: ["SOIC-8", "MSOP-8"]
+    }
+    metadata {
+        description: "555 timer (NE555) — astable/monostable timer IC"
+        categories: ["ic", "timer", "analog"]
+    }
+}
+
+part Logic74HC00 {
+    pins {
+        a1: input @1
+        b1: input @2
+        y1: output @3
+        a2: input @4
+        b2: input @5
+        y2: output @6
+        gnd: ground @7
+        y3: output @8
+        a3: input @9
+        b3: input @10
+        y4: output @11
+        a4: input @12
+        b4: input @13
+        vcc: power @14
+    }
+    symbol: ic(left: 7, right: 7)
+    footprints {
+        default: "DIP-14"
+        alternatives: ["SOIC-14", "TSSOP-14"]
+    }
+    metadata {
+        description: "74HC00 quad 2-input NAND gate"
+        categories: ["ic", "logic", "gate"]
+    }
+}
+
+// 4-side ICs use `symbol: ic(left:N, right:M, top:P, bottom:Q)`. The body
+// rectangle auto-sizes so the longest internal pin label fits with margin.
+
+part STM32F103C8 {
+    pins {
+        // Left side (pins 1-12, top→bottom)
+        vbat: power @1
+        pc13: passive @2
+        pc14: passive @3
+        pc15: passive @4
+        osc_in: passive @5
+        osc_out: passive @6
+        nrst: input @7
+        vssa: ground @8
+        vdda: power @9
+        pa0: passive @10
+        pa1: passive @11
+        pa2: passive @12
+        // Bottom side (pins 13-24, left→right)
+        pa3: passive @13
+        pa4: passive @14
+        pa5: passive @15
+        pa6: passive @16
+        pa7: passive @17
+        pb0: passive @18
+        pb1: passive @19
+        pb2: passive @20
+        pb10: passive @21
+        pb11: passive @22
+        vss_1: ground @23
+        vdd_1: power @24
+        // Right side (pins 25-36, bottom→top)
+        pb12: passive @25
+        pb13: passive @26
+        pb14: passive @27
+        pb15: passive @28
+        pa8: passive @29
+        pa9: passive @30
+        pa10: passive @31
+        pa11: passive @32
+        pa12: passive @33
+        pa13: passive @34
+        vss_2: ground @35
+        vdd_2: power @36
+        // Top side (pins 37-48, right→left)
+        pa14: passive @37
+        pa15: passive @38
+        pb3: passive @39
+        pb4: passive @40
+        pb5: passive @41
+        pb6: passive @42
+        pb7: passive @43
+        boot0: input @44
+        pb8: passive @45
+        pb9: passive @46
+        vss_3: ground @47
+        vdd_3: power @48
+    }
+    symbol: ic(left: 12, right: 12, top: 12, bottom: 12)
+    footprints {
+        default: "LQFP-48"
+        alternatives: ["UFQFPN-48"]
+    }
+    metadata {
+        description: "STM32F103C8T6 32-bit ARM Cortex-M3 MCU (Blue Pill)"
+        categories: ["ic", "mcu", "microcontroller", "arm"]
+    }
+}
+
+part RP2350A {
+    id: "@aelm/raspberrypi/RP2350A"
+    version: "1.3.0"
+    pins {
+        // Left side (pins 1-15, top→bottom)
+        iovdd_1: power @1
+        gp0: passive @2
+        gp1: passive @3
+        gp2: passive @4
+        gp3: passive @5
+        gp4: passive @6
+        gp5: passive @7
+        gp6: passive @8
+        gp7: passive @9
+        iovdd_2: power @10
+        gp8: passive @11
+        gp9: passive @12
+        gp10: passive @13
+        gp11: passive @14
+        gp12: passive @15
+        // Bottom side (pins 16-30, left→right)
+        gp13: passive @16
+        gp14: passive @17
+        gp15: passive @18
+        testen: input @19
+        xin: passive @20
+        xout: passive @21
+        iovdd_3: power @22
+        dvdd_1: power @23
+        swclk: input @24
+        swd: passive @25
+        run: input @26
+        gp16: passive @27
+        gp17: passive @28
+        gp18: passive @29
+        gp19: passive @30
+        // Right side (pins 31-45, bottom→top)
+        gp20: passive @31
+        gp21: passive @32
+        iovdd_4: power @33
+        gp22: passive @34
+        gp23: passive @35
+        gp24: passive @36
+        gp25: passive @37
+        gp26: passive @38
+        gp27: passive @39
+        gp28: passive @40
+        gp29: passive @41
+        adc_avdd: power @42
+        vreg_vin: power @43
+        vreg_lx: passive @44
+        vreg_vout: power @45
+        // Top side (pins 46-60, right→left)
+        usb_vdd: power @46
+        usb_dm: passive @47
+        usb_dp: passive @48
+        iovdd_5: power @49
+        dvdd_2: power @50
+        qspi_sd3: passive @51
+        qspi_sclk: passive @52
+        qspi_sd0: passive @53
+        qspi_sd2: passive @54
+        qspi_sd1: passive @55
+        qspi_ss: passive @56
+        gnd_1: ground @57
+        gnd_2: ground @58
+        gnd_3: ground @59
+        gnd_4: ground @60
+    }
+    symbol: ic(left: 15, right: 15, top: 15, bottom: 15)
+    footprints {
+        default: "QFN-60"
+        alternatives: ["QFN-60-EP"]
+    }
+    metadata {
+        description: "Raspberry Pi RP2350A dual-core Cortex-M33/RISC-V MCU"
+        categories: ["ic", "mcu", "microcontroller", "arm", "risc-v"]
+    }
+}
+
+part ATmega328P {
+    pins {
+        rst: input @1
+        rxd: input @2
+        txd: output @3
+        d2: passive @4
+        d3: passive @5
+        d4: passive @6
+        vcc: power @7
+        gnd: ground @8
+        xtal1: passive @9
+        xtal2: passive @10
+        d5: passive @11
+        d6: passive @12
+        d7: passive @13
+        d8: passive @14
+        d9: passive @15
+        d10: passive @16
+        d11: passive @17
+        d12: passive @18
+        d13: passive @19
+        avcc: power @20
+        aref: passive @21
+        agnd: ground @22
+        a0: passive @23
+        a1: passive @24
+        a2: passive @25
+        a3: passive @26
+        a4: passive @27
+        a5: passive @28
+    }
+    symbol: ic(left: 14, right: 14)
+    footprints {
+        default: "DIP-28"
+        alternatives: ["TQFP-32", "MLF-32"]
+    }
+    metadata {
+        description: "ATmega328P 8-bit AVR microcontroller (Arduino Uno MCU)"
+        categories: ["ic", "mcu", "microcontroller"]
+    }
+}

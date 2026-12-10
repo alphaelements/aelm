@@ -1,0 +1,43 @@
+// AELM Default Theme
+
+background {
+    color: #ffffff;
+}
+
+grid {
+    color: #dcdcdc;
+    sub_color: #f0f0f0;
+    visible: true;
+}
+
+* {
+    stroke_color: #000000;
+    stroke_width: 0.25mm;
+    fill_color: #00000000;
+    opacity: 1.0;
+}
+
+text {
+    font_size: 1.27mm;
+    font_color: #000000;
+}
+
+wire {
+    color: #006400;
+    width: 0.25mm;
+}
+
+bus {
+    color: #00008b;
+    width: 0.5mm;
+}
+
+pin {
+    stroke_color: #000000;
+    stroke_width: 0.15mm;
+}
+
+error {
+    color: #ff4444;
+    font_size: 1.0mm;
+}

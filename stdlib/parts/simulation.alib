@@ -1,0 +1,90 @@
+# aelm-version: 0.2.1
+// Dependent sources for circuit simulation (SPICE-style)
+
+library {
+    name: "@aelm/stdlib-simulation"
+    version: "0.1.0"
+    license: "MIT OR Apache-2.0"
+    authors: ["AELM Contributors"]
+    aelm_version: ">=0.1.0"
+}
+
+part VCVS {
+    params {
+        gain: Float = 1.0
+    }
+    pins {
+        ctrl_p: input @1
+        ctrl_n: input @2
+        out_p: output @3
+        out_n: output @4
+    }
+    symbol: vcvs
+    footprints {
+        default: "Virtual"
+    }
+    metadata {
+        description: "Voltage-controlled voltage source"
+        categories: ["simulation", "source", "dependent"]
+    }
+}
+
+part VCCS {
+    params {
+        transconductance: Float = 1.0
+    }
+    pins {
+        ctrl_p: input @1
+        ctrl_n: input @2
+        out_p: output @3
+        out_n: output @4
+    }
+    symbol: vccs
+    footprints {
+        default: "Virtual"
+    }
+    metadata {
+        description: "Voltage-controlled current source"
+        categories: ["simulation", "source", "dependent"]
+    }
+}
+
+part CCVS {
+    params {
+        transresistance: Float = 1.0
+    }
+    pins {
+        ctrl_p: input @1
+        ctrl_n: input @2
+        out_p: output @3
+        out_n: output @4
+    }
+    symbol: ccvs
+    footprints {
+        default: "Virtual"
+    }
+    metadata {
+        description: "Current-controlled voltage source"
+        categories: ["simulation", "source", "dependent"]
+    }
+}
+
+part CCCS {
+    params {
+        gain: Float = 1.0
+    }
+    pins {
+        ctrl_p: input @1
+        ctrl_n: input @2
+        out_p: output @3
+        out_n: output @4
+    }
+    symbol: cccs
+    footprints {
+        default: "Virtual"
+    }
+    metadata {
+        description: "Current-controlled current source"
+        categories: ["simulation", "source", "dependent"]
+    }
+}

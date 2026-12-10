@@ -1,0 +1,25 @@
+# aelm-version: 0.6.0
+// L3 — lowest level (circuit schematic).
+
+part Regulator {
+    symbol: voltage_regulator
+    value: "LM1117-3.3"
+    pins { IN OUT GND }
+}
+
+part Capacitor {
+    symbol: capacitor
+    pins { p1 p2 }
+}
+
+module PowerStage {
+    instances {
+        U1: Regulator place: (4, 4)
+        C_IN: Capacitor(value: "10uF") place: (0, 4)
+        C_OUT: Capacitor(value: "22uF") place: (8, 4)
+    }
+    connections {
+        C_IN.p1 -- U1.IN
+        U1.OUT -- C_OUT.p1
+    }
+}

@@ -1,0 +1,96 @@
+# aelm-version: 0.2.1
+// Standard electromechanical components: switches and relays
+
+library {
+    name: "@aelm/stdlib-electromechanical"
+    version: "0.1.0"
+    license: "MIT OR Apache-2.0"
+    authors: ["AELM Contributors"]
+    aelm_version: ">=0.1.0"
+}
+
+part SwitchSPST {
+    pins {
+        p1: passive @1
+        p2: passive @2
+    }
+    symbol: switch_spst
+    footprints {
+        default: "SW_Push"
+        alternatives: ["SW_Tactile_Straight", "SW_DIP_01"]
+    }
+    metadata {
+        description: "Single-pole single-throw switch"
+        categories: ["electromechanical", "switch"]
+    }
+}
+
+part SwitchSPDT {
+    pins {
+        p1: passive @1
+        p2: passive @2
+        p3: passive @3
+    }
+    symbol: switch_spdt
+    footprints {
+        default: "SW_Slide_01"
+        alternatives: ["SW_Toggle_SPDT"]
+    }
+    metadata {
+        description: "Single-pole double-throw switch (common, NO, NC)"
+        categories: ["electromechanical", "switch"]
+    }
+}
+
+part SwitchDPDT {
+    pins {
+        p1: passive @1
+        p2: passive @2
+        p3: passive @3
+        p4: passive @4
+        p5: passive @5
+        p6: passive @6
+    }
+    symbol: switch_dpdt
+    footprints {
+        default: "SW_DIP_02"
+        alternatives: ["SW_Toggle_DPDT"]
+    }
+    metadata {
+        description: "Double-pole double-throw switch"
+        categories: ["electromechanical", "switch"]
+    }
+}
+
+part RelayCoil {
+    pins {
+        p1: passive @1
+        p2: passive @2
+    }
+    symbol: relay_coil
+    footprints {
+        default: "Relay_SPDT"
+        alternatives: ["Relay_DPDT"]
+    }
+    metadata {
+        description: "Relay coil (electromagnet)"
+        categories: ["electromechanical", "relay"]
+    }
+}
+
+part RelayContact {
+    pins {
+        p1: passive @1
+        p2: passive @2
+        p3: passive @3
+    }
+    symbol: relay_contact
+    footprints {
+        default: "Relay_SPDT"
+        alternatives: ["Relay_DPDT"]
+    }
+    metadata {
+        description: "Relay contact (SPDT: common, NO, NC)"
+        categories: ["electromechanical", "relay"]
+    }
+}

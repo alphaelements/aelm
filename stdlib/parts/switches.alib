@@ -1,0 +1,76 @@
+# aelm-version: 0.2.1
+// Switches & relays (BD-MEAS-003 §5.1, Phase 4.5-C / #159)
+
+library {
+    name: "@aelm/stdlib-switches"
+    version: "0.1.0"
+    license: "MIT OR Apache-2.0"
+    authors: ["Aelm Contributors"]
+    aelm_version: ">=0.1.0"
+}
+
+part SwitchSPST {
+    pins {
+        p1: passive @1
+        p2: passive @2
+    }
+    symbol: switch_spst
+    metadata {
+        description: "Single-pole single-throw switch"
+        categories: ["switch"]
+    }
+}
+
+part SwitchSPDT {
+    pins {
+        p1: passive @1
+        p2: passive @2
+        p3: passive @3
+    }
+    symbol: switch_spdt
+    metadata {
+        description: "Single-pole double-throw switch (common / NO / NC)"
+        categories: ["switch"]
+    }
+}
+
+part SwitchDPDT {
+    pins {
+        p1: passive @1
+        p2: passive @2
+        p3: passive @3
+        p4: passive @4
+        p5: passive @5
+        p6: passive @6
+    }
+    symbol: switch_dpdt
+    metadata {
+        description: "Double-pole double-throw switch"
+        categories: ["switch"]
+    }
+}
+
+part RelayCoil {
+    pins {
+        p1: passive @1
+        p2: passive @2
+    }
+    symbol: relay_coil
+    metadata {
+        description: "Relay coil (solenoid)"
+        categories: ["relay", "coil"]
+    }
+}
+
+part RelayContact {
+    pins {
+        p1: passive @1
+        p2: passive @2
+        p3: passive @3
+    }
+    symbol: relay_contact
+    metadata {
+        description: "Relay contact deck (common / NO / NC)"
+        categories: ["relay", "contact"]
+    }
+}

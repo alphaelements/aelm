@@ -1,0 +1,94 @@
+# aelm-version: 0.2.1
+// Power and ground net flag symbols
+
+library {
+    name: "@aelm/stdlib-power"
+    version: "0.1.0"
+    license: "MIT OR Apache-2.0"
+    authors: ["AELM Contributors"]
+    aelm_version: ">=0.1.0"
+}
+
+part PWR {
+    pins {
+        pin: power @1
+    }
+    symbol: power_flag
+    footprints {
+        default: "Virtual"
+    }
+    metadata {
+        description: "Power net flag (instance name becomes net label, e.g. VCC: PWR)"
+        categories: ["power", "flag"]
+    }
+}
+
+part PWRArrow {
+    pins {
+        pin: power @1
+    }
+    symbol: power_arrow
+    footprints {
+        default: "Virtual"
+    }
+    metadata {
+        description: "Power net flag with arrow style"
+        categories: ["power", "flag"]
+    }
+}
+
+part GND {
+    pins {
+        pin: power @1
+    }
+    symbol: gnd_flag
+    footprints {
+        default: "Virtual"
+    }
+    metadata {
+        description: "Ground net flag (standard 3-line symbol)"
+        categories: ["power", "ground"]
+    }
+}
+
+part GNDTriangle {
+    pins {
+        pin: power @1
+    }
+    symbol: gnd_triangle
+    footprints {
+        default: "Virtual"
+    }
+    metadata {
+        description: "Ground net flag (triangle / signal-ground symbol)"
+        categories: ["power", "ground"]
+    }
+}
+
+part GNDEarth {
+    pins {
+        pin: power @1
+    }
+    symbol: gnd_earth
+    footprints {
+        default: "Virtual"
+    }
+    metadata {
+        description: "Earth ground net flag (chassis / PE symbol)"
+        categories: ["power", "ground"]
+    }
+}
+
+part GNDProtective {
+    pins {
+        pin: power @1
+    }
+    symbol: gnd_protective
+    footprints {
+        default: "Virtual"
+    }
+    metadata {
+        description: "Protective earth net flag (circle-cross symbol)"
+        categories: ["power", "ground"]
+    }
+}

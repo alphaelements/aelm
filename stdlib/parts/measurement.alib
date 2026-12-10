@@ -1,0 +1,100 @@
+# aelm-version: 0.2.1
+// Standard test and measurement symbols
+
+library {
+    name: "@aelm/stdlib-measurement"
+    version: "0.1.0"
+    license: "MIT OR Apache-2.0"
+    authors: ["AELM Contributors"]
+    aelm_version: ">=0.1.0"
+}
+
+part TestPoint {
+    pins {
+        pin: passive @1
+    }
+    symbol: test_point
+    footprints {
+        default: "TestPoint_Pad_1.0x1.0mm"
+        alternatives: ["TestPoint_Pad_2.0x2.0mm", "TestPoint_THT_1pin"]
+    }
+    metadata {
+        description: "Test point"
+        categories: ["measurement", "test"]
+    }
+}
+
+part ScopeProbe {
+    pins {
+        tip: passive @1
+        gnd: passive @2
+    }
+    symbol: oscilloscope_probe
+    footprints {
+        default: "Virtual"
+    }
+    metadata {
+        description: "Oscilloscope probe"
+        categories: ["measurement", "instrument"]
+    }
+}
+
+part Ammeter {
+    pins {
+        p1: passive @1
+        p2: passive @2
+    }
+    symbol: ammeter
+    footprints {
+        default: "Virtual"
+    }
+    metadata {
+        description: "Ammeter (current measurement instrument)"
+        categories: ["measurement", "instrument"]
+    }
+}
+
+part Voltmeter {
+    pins {
+        p1: passive @1
+        p2: passive @2
+    }
+    symbol: voltmeter
+    footprints {
+        default: "Virtual"
+    }
+    metadata {
+        description: "Voltmeter (voltage measurement instrument)"
+        categories: ["measurement", "instrument"]
+    }
+}
+
+part Ohmmeter {
+    pins {
+        p1: passive @1
+        p2: passive @2
+    }
+    symbol: ohmmeter
+    footprints {
+        default: "Virtual"
+    }
+    metadata {
+        description: "Ohmmeter (resistance measurement instrument)"
+        categories: ["measurement", "instrument"]
+    }
+}
+
+part DMM {
+    pins {
+        hi: passive @1
+        lo: passive @2
+    }
+    symbol: dmm
+    footprints {
+        default: "Virtual"
+    }
+    metadata {
+        description: "Digital multimeter — front-panel rectangular instrument with LCD readout"
+        categories: ["measurement", "instrument"]
+    }
+}

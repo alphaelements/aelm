@@ -1,0 +1,46 @@
+# aelm-version: 0.2.1
+// Thermal components (BD-MEAS-003 §5.3, Phase 4.5-C / #159)
+
+library {
+    name: "@aelm/stdlib-thermal"
+    version: "0.1.0"
+    license: "MIT OR Apache-2.0"
+    authors: ["Aelm Contributors"]
+    aelm_version: ">=0.1.0"
+}
+
+part ThermistorNTC {
+    pins {
+        p1: passive @1
+        p2: passive @2
+    }
+    symbol: thermistor_ntc
+    metadata {
+        description: "NTC thermistor (negative temperature coefficient)"
+        categories: ["thermal", "resistor"]
+    }
+}
+
+part ThermistorPTC {
+    pins {
+        p1: passive @1
+        p2: passive @2
+    }
+    symbol: thermistor_ptc
+    metadata {
+        description: "PTC thermistor (positive temperature coefficient)"
+        categories: ["thermal", "resistor"]
+    }
+}
+
+part Thermocouple {
+    pins {
+        p1: passive @1
+        p2: passive @2
+    }
+    symbol: thermocouple
+    metadata {
+        description: "Thermocouple — junction of two dissimilar conductors"
+        categories: ["thermal", "sensor"]
+    }
+}

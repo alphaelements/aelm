@@ -1,0 +1,80 @@
+# aelm-version: 0.5.0
+// Signal connection label symbols
+
+library {
+    name: "@aelm/stdlib-signal"
+    version: "0.1.0"
+    license: "MIT OR Apache-2.0"
+    authors: ["AELM Contributors"]
+    aelm_version: ">=0.5.0"
+}
+
+part SignalIn {
+    pins {
+        pin: input @1
+    }
+    symbol: signal_label_input
+    footprints {
+        default: "Virtual"
+    }
+    metadata {
+        description: "Input signal label (instance name becomes net label)"
+        categories: ["signal", "flag"]
+    }
+}
+
+part SignalOut {
+    pins {
+        pin: output @1
+    }
+    symbol: signal_label_output
+    footprints {
+        default: "Virtual"
+    }
+    metadata {
+        description: "Output signal label (instance name becomes net label)"
+        categories: ["signal", "flag"]
+    }
+}
+
+part SignalBidir {
+    pins {
+        pin: bidirectional @1
+    }
+    symbol: signal_label_bidir
+    footprints {
+        default: "Virtual"
+    }
+    metadata {
+        description: "Bidirectional signal label"
+        categories: ["signal", "flag"]
+    }
+}
+
+part SignalTristate {
+    pins {
+        pin: output @1
+    }
+    symbol: signal_label_tristate
+    footprints {
+        default: "Virtual"
+    }
+    metadata {
+        description: "Tri-state signal label"
+        categories: ["signal", "flag"]
+    }
+}
+
+part SignalPassive {
+    pins {
+        pin: passive @1
+    }
+    symbol: signal_label_passive
+    footprints {
+        default: "Virtual"
+    }
+    metadata {
+        description: "Passive signal relay label"
+        categories: ["signal", "flag"]
+    }
+}

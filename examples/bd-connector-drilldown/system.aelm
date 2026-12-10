@@ -1,0 +1,43 @@
+# aelm-version: 0.6.0
+// Top-level view: MCU contains UART_LOGIC as a module reference.
+// UART_LOGIC carries its own connectors; double-click opens board.aelm.
+
+module System {
+    stereotype: block_diagram
+
+    instances {
+        MCU: block(shape: rect, label: "MCU") {
+            instances {
+                UART_LOGIC: board.UartLogic {
+                    connectors {
+                        J_UART: connector(tag: "J_UART", label: "UART") {
+                            signals {
+                                tx:  out   pin: 1
+                                rx:  in    pin: 2
+                                gnd: inout pin: 3
+                            }
+                            expose { edge: right  pos: 5 }
+                        }
+                    }
+                } place: (2, 4) lock: layout_locked
+            }
+        } place: (0, 0)
+
+        EXT_DEVICE: block(shape: rect, label: "External Device") {
+            connectors {
+                J_EXT: connector(tag: "J_EXT", label: "UART") {
+                    signals {
+                        tx:  in    pin: 1
+                        rx:  out   pin: 2
+                        gnd: inout pin: 3
+                    }
+                    expose { edge: left  pos: 5 }
+                }
+            }
+        } place: (24, 0)
+    }
+
+    connectors {
+        MCU.UART_LOGIC.J_UART <=> EXT_DEVICE.J_EXT
+    }
+}

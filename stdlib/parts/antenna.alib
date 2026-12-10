@@ -1,0 +1,57 @@
+# aelm-version: 0.2.1
+// Standard antenna symbols
+
+library {
+    name: "@aelm/stdlib-antenna"
+    version: "0.1.0"
+    license: "MIT OR Apache-2.0"
+    authors: ["AELM Contributors"]
+    aelm_version: ">=0.1.0"
+}
+
+part AntennaMonopole {
+    pins {
+        feed: passive @1
+    }
+    symbol: antenna_monopole
+    footprints {
+        default: "Antenna_THT"
+        alternatives: ["Antenna_SMD_Wire"]
+    }
+    metadata {
+        description: "Monopole antenna"
+        categories: ["antenna", "rf"]
+    }
+}
+
+part AntennaDipole {
+    pins {
+        feed_p: passive @1
+        feed_n: passive @2
+    }
+    symbol: antenna_dipole
+    footprints {
+        default: "Antenna_Dipole_THT"
+        alternatives: ["Antenna_Dipole_SMD"]
+    }
+    metadata {
+        description: "Dipole antenna (balanced feed)"
+        categories: ["antenna", "rf"]
+    }
+}
+
+part AntennaLoop {
+    pins {
+        p1: passive @1
+        p2: passive @2
+    }
+    symbol: antenna_loop
+    footprints {
+        default: "Antenna_Loop_THT"
+        alternatives: ["Antenna_Loop_SMD"]
+    }
+    metadata {
+        description: "Loop antenna"
+        categories: ["antenna", "rf"]
+    }
+}

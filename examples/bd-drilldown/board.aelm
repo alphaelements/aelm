@@ -1,0 +1,23 @@
+# aelm-version: 0.6.0
+// L2 — board-level block diagram.
+// F12 on POWER_STAGE jumps to power_stage.aelm (L3).
+
+use "./power_stage.aelm"
+
+module Board {
+    stereotype: block_diagram
+
+    instances {
+        MCU: block(shape: rounded_rect, label: "MCU") place: (0, 0)
+        POWER_STAGE: PowerStage place: (16, 0)
+        IO: block(shape: rect, label: "I/O Block") {
+            ports {
+                data: passive inout
+            }
+        } place: (0, 12)
+    }
+
+    flow {
+        POWER_STAGE -> MCU
+    }
+}

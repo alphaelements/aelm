@@ -1,0 +1,90 @@
+# aelm-version: 0.6.0
+// Type C: Architecture block diagram (BD-BD-001 §3.3).
+// Detailed MCU internal architecture with deep nesting, connectors, and bus.
+
+module McuArchitecture {
+    stereotype: architecture_block
+
+    instances {
+        CORE: block(shape: rounded_rect, label: "ARM Core", background: "#f4cccc") {
+            display {
+                CPU: block(shape: rect, label: "Cortex-M4") {
+                    items { "168 MHz" "FPU" }
+                } place: (1, 3)
+                NVIC: block(shape: rect, label: "NVIC") place: (10, 3)
+                DMA: block(shape: rect, label: "DMA") place: (1, 11)
+            }
+            ports {
+                ahb_out: signal out
+            }
+            connectors {
+                JTAG: connector(tag: "JTAG", label: "JTAG") {
+                    signals {
+                        tck: in
+                        tms: in
+                        tdo: out
+                    }
+                    expose { edge: top  pos: 10 }
+                }
+            }
+        } place: (0, 0)
+
+        PERIPH: block(shape: rect, label: "Peripherals", background: "#cfe2f3") {
+            display {
+                GPIO: block(shape: rect, label: "GPIO") place: (1, 3)
+                UART: block(shape: rect, label: "UART") place: (8, 3)
+                SPI: block(shape: rect, label: "SPI") place: (15, 3)
+                ADC: block(shape: rect, label: "ADC") place: (1, 11)
+                DAC: block(shape: rect, label: "DAC") place: (8, 11)
+                TIM: block(shape: rect, label: "Timers") place: (15, 11)
+            }
+            ports {
+                apb_in: signal in
+            }
+            connectors {
+                PIN_IO: connector(tag: "PIN_IO", label: "IO Pins") {
+                    signals {
+                        gpio: inout
+                        adc_in: in
+                    }
+                    expose { edge: right  pos: 8 }
+                }
+            }
+        } place: (30, 0)
+
+        MEM: block(shape: rect, label: "Memory", background: "#fff2cc") {
+            items {
+                "1 MB Flash"
+                "192 KB SRAM"
+            }
+            ports {
+                ahb_in: signal in
+            }
+        } place: (0, 26)
+
+        PWR: block(shape: rect, label: "Power", background: "#d9ead3") {
+            items {
+                "LDO"
+                "POR/PDR"
+            }
+            connectors {
+                VDD: connector(tag: "VDD", label: "VDD") {
+                    signals {
+                        vdd: in
+                        vss: in
+                    }
+                    expose { edge: bottom  pos: 6 }
+                }
+            }
+        } place: (30, 26)
+    }
+
+    flow {
+        CORE ->{AHB} MEM [arrowhead: diamond]
+        CORE ->{APB} PERIPH [arrowhead: triangle, line_style: dashed]
+    }
+
+    connectors {
+        JTAG <=> PIN_IO
+    }
+}

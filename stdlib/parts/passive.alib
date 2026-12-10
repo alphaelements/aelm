@@ -1,0 +1,335 @@
+# aelm-version: 0.2.1
+// Standard passive components
+
+library {
+    name: "@aelm/stdlib-passive"
+    version: "0.1.0"
+    license: "MIT OR Apache-2.0"
+    authors: ["AELM Contributors"]
+    aelm_version: ">=0.1.0"
+}
+
+part Resistor {
+    params {
+        value: Ohm = 10k
+    }
+    pins {
+        p1: passive @1
+        p2: passive @2
+    }
+    symbol: resistor
+    footprints {
+        default: "0603"
+        alternatives: ["0402", "0805", "1206", "2512"]
+    }
+    metadata {
+        description: "Chip resistor"
+        categories: ["passive", "resistor"]
+    }
+}
+
+part Capacitor {
+    params {
+        value: Farad = 100n
+    }
+    pins {
+        p1: passive @1
+        p2: passive @2
+    }
+    symbol: capacitor
+    footprints {
+        default: "0603"
+        alternatives: ["0402", "0805", "1206"]
+    }
+    metadata {
+        description: "Chip capacitor"
+        categories: ["passive", "capacitor"]
+    }
+}
+
+part Inductor {
+    params {
+        value: Henry = 10u
+    }
+    pins {
+        p1: passive @1
+        p2: passive @2
+    }
+    symbol: inductor
+    footprints {
+        default: "0603"
+        alternatives: ["0805", "1008", "1210"]
+    }
+    metadata {
+        description: "Chip inductor"
+        categories: ["passive", "inductor"]
+    }
+}
+
+part ResistorV {
+    params {
+        value: Ohm = 10k
+    }
+    pins {
+        p1: passive @1
+        p2: passive @2
+    }
+    symbol: resistor_vertical
+    footprints {
+        default: "0603"
+        alternatives: ["0402", "0805", "1206"]
+    }
+    metadata {
+        description: "Chip resistor (vertical symbol)"
+        categories: ["passive", "resistor"]
+    }
+}
+
+part CapacitorP {
+    params {
+        value: Farad = 47u
+    }
+    pins {
+        p1: passive @1
+        p2: passive @2
+    }
+    symbol: capacitor_polarized
+    footprints {
+        default: "0603"
+        alternatives: ["0402", "0805", "1206"]
+    }
+    metadata {
+        description: "Polarized capacitor"
+        categories: ["passive", "capacitor"]
+    }
+}
+
+part Fuse {
+    params {
+        rating: Ampere = 1
+    }
+    pins {
+        p1: passive @1
+        p2: passive @2
+    }
+    symbol: fuse
+    footprints {
+        default: "1206FF"
+        alternatives: ["0805FF", "2410FF"]
+    }
+    metadata {
+        description: "Fuse"
+        categories: ["passive", "fuse"]
+    }
+}
+
+part FerriteBead {
+    params {
+        impedance: Ohm = 60
+    }
+    pins {
+        p1: passive @1
+        p2: passive @2
+    }
+    symbol: ferrite_bead
+    footprints {
+        default: "0603"
+        alternatives: ["0402", "0805"]
+    }
+    metadata {
+        description: "Ferrite bead"
+        categories: ["passive", "ferrite"]
+    }
+}
+
+part Potentiometer {
+    params {
+        value: Ohm = 10k
+    }
+    pins {
+        p1: passive @1
+        p2: passive @2
+        wiper: passive @3
+    }
+    symbol: potentiometer
+    footprints {
+        default: "3386P"
+        alternatives: ["3296W", "RK09L"]
+    }
+    metadata {
+        description: "Potentiometer (3-terminal variable resistor)"
+        categories: ["passive", "resistor"]
+    }
+}
+
+part Transformer {
+    params {
+        ratio: Float = 1.0
+    }
+    pins {
+        pri1: passive @1
+        pri2: passive @2
+        sec1: passive @3
+        sec2: passive @4
+    }
+    symbol: transformer
+    footprints {
+        default: "EE16"
+        alternatives: ["EE13", "EE19"]
+    }
+    metadata {
+        description: "Transformer"
+        categories: ["passive", "transformer"]
+    }
+}
+
+part Battery {
+    params {
+        voltage: Volt = 1.5
+    }
+    pins {
+        plus: passive @1
+        minus: passive @2
+    }
+    symbol: battery
+    footprints {
+        default: "CR2032"
+        alternatives: ["AA", "AAA"]
+    }
+    metadata {
+        description: "Battery"
+        categories: ["passive", "battery"]
+    }
+}
+
+part VoltageSourceDC {
+    params {
+        voltage: Volt = 5.0
+    }
+    pins {
+        p1: passive @1
+        p2: passive @2
+    }
+    symbol: voltage_source_dc
+    footprints {
+        default: "Virtual"
+    }
+    metadata {
+        description: "DC voltage source (simulation)"
+        categories: ["passive", "source"]
+    }
+}
+
+part VoltageSourceAC {
+    params {
+        voltage: Volt = 5.0
+        frequency: Hertz = 60
+    }
+    pins {
+        p1: passive @1
+        p2: passive @2
+    }
+    symbol: voltage_source_ac
+    footprints {
+        default: "Virtual"
+    }
+    metadata {
+        description: "AC voltage source (simulation)"
+        categories: ["passive", "source"]
+    }
+}
+
+part CurrentSourceDC {
+    params {
+        current: Ampere = 1
+    }
+    pins {
+        p1: passive @1
+        p2: passive @2
+    }
+    symbol: current_source_dc
+    footprints {
+        default: "Virtual"
+    }
+    metadata {
+        description: "DC current source (simulation)"
+        categories: ["passive", "source"]
+    }
+}
+
+part CurrentSourceAC {
+    params {
+        current: Ampere = 1
+        frequency: Hertz = 60
+    }
+    pins {
+        p1: passive @1
+        p2: passive @2
+    }
+    symbol: current_source_ac
+    footprints {
+        default: "Virtual"
+    }
+    metadata {
+        description: "AC current source (simulation)"
+        categories: ["passive", "source"]
+    }
+}
+
+part ThermistorNTC {
+    params {
+        resistance: Ohm = 10k
+        beta: Float = 3950.0
+    }
+    pins {
+        p1: passive @1
+        p2: passive @2
+    }
+    symbol: thermistor_ntc
+    footprints {
+        default: "0402"
+        alternatives: ["0603", "0805"]
+    }
+    metadata {
+        description: "NTC thermistor (negative temperature coefficient)"
+        categories: ["passive", "thermal", "sensor"]
+    }
+}
+
+part ThermistorPTC {
+    params {
+        resistance: Ohm = 100
+    }
+    pins {
+        p1: passive @1
+        p2: passive @2
+    }
+    symbol: thermistor_ptc
+    footprints {
+        default: "0402"
+        alternatives: ["0603", "0805"]
+    }
+    metadata {
+        description: "PTC thermistor (positive temperature coefficient)"
+        categories: ["passive", "thermal", "sensor"]
+    }
+}
+
+part Thermocouple {
+    params {
+        type_code: String = "K"
+    }
+    pins {
+        p1: passive @1
+        p2: passive @2
+    }
+    symbol: thermocouple
+    footprints {
+        default: "THT_Thermocouple_2Pin"
+        alternatives: ["SMD_Thermocouple_2Pin"]
+    }
+    metadata {
+        description: "Thermocouple temperature sensor"
+        categories: ["passive", "thermal", "sensor"]
+    }
+}

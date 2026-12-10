@@ -1,0 +1,59 @@
+# aelm-version: 0.6.0
+// Type B: Functional block diagram (BD-BD-001 §3.2).
+// MCU feature map — grid layout of labelled boxes, no electrical connections.
+
+module McuFeatureMap {
+    stereotype: functional_block
+
+    instances {
+        CPU: block(shape: rounded_rect, label: "ARM Cortex-M4", background: "#f4cccc") {
+            items {
+                "168 MHz"
+                "FPU"
+                "DSP"
+            }
+        } place: (12, 0)
+
+        TIMERS: block(shape: rect, label: "Timers", background: "#d9d2e9") {
+            items {
+                "14 timers"
+                "2x 16-bit advanced"
+                "2x 32-bit"
+            }
+        } place: (0, 10)
+
+        CONN: block(shape: rect, label: "Connectivity", background: "#d0e0e3") {
+            items {
+                "3x SPI"
+                "3x I2C"
+                "4x USART"
+                "2x CAN"
+                "USB OTG"
+            }
+        } place: (14, 10)
+
+        ANALOG: block(shape: rect, label: "Analog", background: "#cfe2f3") {
+            items {
+                "3x 12-bit ADC"
+                "2x DAC"
+                "Temp sensor"
+            }
+        } place: (28, 10)
+
+        MEMORY: block(shape: rect, label: "Memory", background: "#fff2cc") {
+            items {
+                "1 MB Flash"
+                "192 KB SRAM"
+                "4 KB Backup"
+            }
+        } place: (0, 0)
+
+        POWER: block(shape: rect, label: "Power", background: "#d9ead3") {
+            items {
+                "1.8V - 3.6V"
+                "POR / PDR"
+                "PVD"
+            }
+        } place: (28, 0)
+    }
+}

@@ -1,0 +1,90 @@
+# aelm-version: 0.2.1
+// Standard transducers: motors, speakers, buzzers, microphones
+
+library {
+    name: "@aelm/stdlib-transducer"
+    version: "0.1.0"
+    license: "MIT OR Apache-2.0"
+    authors: ["AELM Contributors"]
+    aelm_version: ">=0.1.0"
+}
+
+part MotorDC {
+    pins {
+        p1: passive @1
+        p2: passive @2
+    }
+    symbol: motor_dc
+    footprints {
+        default: "Motor_DC_2Pin"
+        alternatives: ["Motor_Brushed_2Pin"]
+    }
+    metadata {
+        description: "DC motor"
+        categories: ["transducer", "motor"]
+    }
+}
+
+part MotorAC {
+    pins {
+        p1: passive @1
+        p2: passive @2
+    }
+    symbol: motor_ac
+    footprints {
+        default: "Motor_AC_2Pin"
+        alternatives: ["Motor_Induction_2Pin"]
+    }
+    metadata {
+        description: "AC motor"
+        categories: ["transducer", "motor"]
+    }
+}
+
+part Speaker {
+    pins {
+        p1: passive @1
+        p2: passive @2
+    }
+    symbol: speaker
+    footprints {
+        default: "Speaker_8ohm"
+        alternatives: ["Speaker_4ohm", "Speaker_THT"]
+    }
+    metadata {
+        description: "Speaker (loudspeaker)"
+        categories: ["transducer", "audio"]
+    }
+}
+
+part Buzzer {
+    pins {
+        p1: passive @1
+        p2: passive @2
+    }
+    symbol: buzzer
+    footprints {
+        default: "Buzzer_12mm"
+        alternatives: ["Buzzer_9mm", "Buzzer_SMD"]
+    }
+    metadata {
+        description: "Piezo buzzer"
+        categories: ["transducer", "audio"]
+    }
+}
+
+part Microphone {
+    pins {
+        p1: passive @1
+        p2: passive @2
+    }
+    symbol: microphone
+    footprints {
+        default: "Microphone_Condenser_SMD"
+        alternatives: ["Microphone_Electret_THT"]
+    }
+    metadata {
+        description: "Microphone (condenser/electret)"
+        categories: ["transducer", "audio"]
+    }
+}

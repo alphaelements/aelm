@@ -1,0 +1,43 @@
+# aelm-version: 0.6.0
+// Type A: Electrical connection block diagram (BD-BD-001 §3.1).
+// Models a simplified radio receiver system with grouping blocks,
+// flow edges, signal labels, and auto-scale.
+
+module ReceiverFrontend {
+    instances {}
+    connections {}
+}
+
+module ReceiverSystem {
+    stereotype: electrical_block
+
+    instances {
+        ANT: block(shape: rect, label: "Antenna") place: (0, 4)
+
+        ANALOG: block(shape: rect, label: "Analog Front-End", background: "#cfe2f3") {
+            display {
+                LNA: block(shape: rect, label: "LNA") place: (1, 3)
+                MIX: block(shape: rect, label: "Mixer") place: (8, 3)
+                BPF: block(shape: rect, label: "BPF") place: (15, 3)
+            }
+        } place: (12, 0)
+
+        DIGITAL: block(shape: rect, label: "Digital Processing", background: "#d9ead3") {
+            display {
+                ADC: block(shape: rect, label: "ADC") place: (1, 3)
+                DSP: block(shape: rect, label: "DSP") place: (8, 3)
+                DAC: block(shape: rect, label: "DAC") place: (15, 3)
+            }
+        } place: (40, 0)
+
+        FRONTEND: ReceiverFrontend place: (12, 20)
+
+        SPK: block(shape: rect, label: "Speaker") place: (68, 4)
+    }
+
+    flow {
+        ANT -> ANALOG
+        ANALOG ->{"50Msps"} DIGITAL [arrowhead: open, line_style: dashed]
+        DIGITAL -> SPK
+    }
+}

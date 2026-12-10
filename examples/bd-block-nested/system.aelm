@@ -1,0 +1,36 @@
+# aelm-version: 0.6.0
+// BD-BlockDiagram v3 example: block-in-block nesting with real connections.
+// Demonstrates dynamic sizing: parent blocks auto-expand to contain children.
+
+module System {
+    stereotype: block_diagram
+    instances {
+        ANALOG: block(shape: rect, label: "Analog Front-End", background: "#cfe2f3") {
+            instances {
+                R1: Resistor(value: "10k") place: (4, 4) lock: layout_locked
+                R2: Resistor(value: "10k") place: (11, 4)
+            }
+            connections {
+                R1.b -> R2.a
+            }
+        } place: (0, 0)
+
+        DIGITAL: block(shape: rect, label: "Digital Section") {
+            instances {
+                R3: Resistor(value: "1k") place: (4, 4)
+            }
+        } place: ANALOG.right(20, 0)
+
+        // Grandchild nesting: POWER > REGULATOR > C1.
+        // All three levels auto-size to contain their children.
+        POWER: block(shape: rect, label: "Power Supply") {
+            instances {
+                REGULATOR: block(shape: rounded_rect, label: "Regulator") {
+                    instances {
+                        C1: Capacitor(value: "100n") place: (0, 3)
+                    }
+                } place: (9, 6)
+            }
+        } place: ANALOG.bottom(-1, 12)
+    }
+}
