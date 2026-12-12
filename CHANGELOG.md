@@ -20,6 +20,8 @@ cut via `scripts/release.sh`.
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-12
+
 ### Added
 
 - **`aelm doc build` / `doc export`: Japanese text, font control and an external
